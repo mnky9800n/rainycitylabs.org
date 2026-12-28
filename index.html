@@ -10,7 +10,7 @@
   <meta property="og:url" content="https://rainycitylabs.org/" />
   <meta property="og:site_name" content="Rainy City Labs" />
   <meta property="og:title" content="Rainy City Labs" />
-  <meta property="og:description" content="Public data, maps, and investigations exposing the troubled teen industry." />
+  <meta property="og:description" content="Public records, interactive maps, and investigations exposing the troubled teen industry." />
   <meta property="og:image" content="https://rainycitylabs.org/assets/us-facilities-map.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
@@ -18,9 +18,13 @@
   <meta property="og:image:alt" content="Map of 5,165 US troubled teen industry facilities, with skull markers showing 206 locations with documented student deaths." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Rainy City Labs" />
-  <meta name="twitter:description" content="Public data, maps, and investigations exposing the troubled teen industry." />
+  <meta name="twitter:description" content="Public records, interactive maps, and investigations exposing the troubled teen industry." />
   <meta name="twitter:image" content="https://rainycitylabs.org/assets/us-facilities-map.png" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="assets/taste/font.css" />
   <link rel="stylesheet" href="assets/taste/menu.css" />
   <link rel="stylesheet" href="style.css" />
@@ -29,326 +33,280 @@
 <body id="top">
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <section class="ts-feature" aria-labelledby="hero-title">
-    <nav class="menu" data-ts-menu="Menu" aria-label="Primary">
-      <a class="brand-home" href="#top" rel="home">
-        <img src="assets/rainy-city-labs-logo.svg" width="210" height="65" alt="Rainy City Labs" />
-      </a>
-      <a href="#map">Map</a>
-      <a href="#findings">Findings</a>
-      <a href="#gaps">Investigations</a>
-      <a href="#contact" data-ts-keep>Contact</a>
-    </nav>
-
-    <p class="context">
-      Rainy City Labs uses AI, data science, and data visualization to expose who runs the troubled teen industry, what happens inside its facilities, and how it is funded. We treat this system as human trafficking where rapes and murders occur, and we publish open records so it stops immediately.
-    </p>
-
-    <div class="action">
-      <a class="ts-button" href="https://johnspace.xyz/troubled-teens-map/" target="_blank" rel="noopener">Open the US map</a>
-    </div>
-
-    <h1 id="hero-title" class="title ts-title">Exposing the troubled teen industry</h1>
-
-    <div class="work">
-      <img
-        src="assets/us-facilities-map.png"
-        width="1200"
-        height="630"
-        alt="Map of 5,165 US troubled teen industry facilities color-coded by open, closed, or other status, with skull markers at 206 locations with documented student deaths."
-      />
-    </div>
-  </section>
-
-  <main id="main" class="ts-flow">
-    <!-- Source (piece-2): pair one finding with a short heading -->
-    <section class="piece-2" aria-labelledby="source-heading">
-      <p class="context">
-        As of December 23, 2026, public records identify 5,189 US youth residential facilities, of which 5,165 are mapped across 52 states and territories. Among those mapped locations, 4,067 remain open, 920 are closed, 178 have unknown, suspended, or transferred status, and 206 are linked to documented student deaths. Data come from <a href="https://kidsoverprofits.org/open-data/" target="_blank" rel="noopener">Kids Over Profits Open Data</a> (CC BY-SA 4.0) and <a href="https://www.unsilenced.org/facility-deaths/" target="_blank" rel="noopener">Unsilenced Facility Deaths</a>.
-      </p>
-      <h2 id="source-heading" class="heading ts-title">4,067 open facilities across the United States</h2>
-    </section>
-
-    <!-- Evidence (piece-3): complete map in full view -->
-    <section id="map" class="piece-3" aria-labelledby="map-heading">
-      <h2 id="map-heading" class="heading ts-title">The national facility map</h2>
-      <figure class="work data-plate">
-        <a class="plate-link" href="https://johnspace.xyz/troubled-teens-map/" target="_blank" rel="noopener" aria-label="Launch interactive US Troubled Teen Facilities Map">
-          <img
-            src="assets/us-facilities-map.png"
-            width="1200"
-            height="630"
-            alt="Full US map showing 5,165 mapped troubled teen facilities and 206 skull markers for locations with documented student deaths."
-          />
+  <header class="site-header">
+    <div class="shell header-bar">
+      <nav class="site-nav" data-ts-menu="Menu" aria-label="Primary">
+        <a class="brand-logo" href="#top" rel="home">
+          <img src="assets/rainy-city-labs-logo.png" width="846" height="648" alt="Rainy City Labs" />
         </a>
-        <figcaption class="plate-caption">
-          <span class="caption-text">
-            Mapped US residential treatment centers, therapeutic boarding schools, wilderness programs, ranches, group homes, and youth detention facilities (n = 5,165 of 5,189 records, updated daily). Red points mark open facilities (4,067), blue points mark closed facilities (920), amber points mark unknown or other status (178), and dark purple skulls mark locations with a documented student death (206).
-          </span>
-          <a class="inline-action" href="https://johnspace.xyz/troubled-teens-map/" target="_blank" rel="noopener">Explore the interactive map</a>
-        </figcaption>
-      </figure>
-    </section>
+        <a href="#map">Map</a>
+        <a href="#investigations">Investigations</a>
+        <a href="#survey">Staff survey</a>
+        <a href="#work">Published work</a>
+        <a href="#contact" data-ts-keep>Contact</a>
+      </nav>
+    </div>
 
-    <!-- Reading (piece-4): enlarge one legal detail under its source -->
-    <section class="piece-4" aria-labelledby="legal-heading">
-      <div class="other source-note">
-        <h2 id="legal-heading" class="subhead ts-title">Legal baseline</h2>
-        <p>
-          <em>Parham v. J.R.</em>, 442 U.S. 584 (1979), examined in <a href="https://www.lowimpactfruit.com/p/a-short-history-of-the-troubled-teen" target="_blank" rel="noopener">A Short History of the Troubled Teen Industry</a> on Low Impact Fruit.
-        </p>
-      </div>
-      <blockquote class="work legal-excerpt">
-        In the United States it is legal for parents to have their minor children committed to a mental health institution without any hearing and without evaluation by anyone independent of the hospital.
-      </blockquote>
-      <p class="context">
-        The Supreme Court held in <em>Parham v. J.R.</em> that a staff doctor's judgment at the receiving facility satisfies due process. That ruling left minors with no right to an independent hearing before placement in private residential programs.
-      </p>
-    </section>
-
-    <!-- Difference (piece-5): compare counts and deaths at matched scales -->
-    <section id="findings" class="piece-5" aria-labelledby="compare-heading">
-      <h2 id="compare-heading" class="heading ts-title">Facility counts and student deaths do not peak in the same states</h2>
-
-      <figure class="other chart-panel">
-        <ol class="bar-chart" aria-label="Top eight US states by mapped facilities">
-          <li>
-            <span class="bar-label">California</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-total" style="--w: 100%"></span>
-              <span class="bar-fill bar-open" style="--w: 87.1%"></span>
-            </span>
-            <span class="bar-val">703 <small>(612 open)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">Texas</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-total" style="--w: 61.9%"></span>
-              <span class="bar-fill bar-open" style="--w: 53.6%"></span>
-            </span>
-            <span class="bar-val">435 <small>(377 open)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">North Carolina</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-total" style="--w: 51.4%"></span>
-              <span class="bar-fill bar-open" style="--w: 45.5%"></span>
-            </span>
-            <span class="bar-val">361 <small>(320 open)</small></span>
-          </li>
-          <li class="is-highlight">
-            <span class="bar-label">Utah</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-total" style="--w: 39.5%"></span>
-              <span class="bar-fill bar-open" style="--w: 25.2%"></span>
-            </span>
-            <span class="bar-val">278 <small>(177 open)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">Florida</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-total" style="--w: 30.6%"></span>
-              <span class="bar-fill bar-open" style="--w: 16.6%"></span>
-            </span>
-            <span class="bar-val">215 <small>(117 open)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">Arizona</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-total" style="--w: 30.0%"></span>
-              <span class="bar-fill bar-open" style="--w: 16.6%"></span>
-            </span>
-            <span class="bar-val">211 <small>(117 open)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">Michigan</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-total" style="--w: 22.0%"></span>
-              <span class="bar-fill bar-open" style="--w: 20.9%"></span>
-            </span>
-            <span class="bar-val">155 <small>(147 open)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">Virginia</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-total" style="--w: 21.5%"></span>
-              <span class="bar-fill bar-open" style="--w: 18.6%"></span>
-            </span>
-            <span class="bar-val">151 <small>(131 open)</small></span>
-          </li>
-        </ol>
-        <figcaption class="chart-caption">
-          Top eight states by total mapped facilities (scale 0 to 703 facilities; bright cyan shows currently open programs, slate shows closed or other status). Snapshot December 23, 2026, out of 5,165 mapped US facilities.
-        </figcaption>
-      </figure>
-
-      <figure class="work chart-panel">
-        <ol class="bar-chart" aria-label="Top eight US states by facilities with documented student deaths">
-          <li class="is-highlight">
-            <span class="bar-label">Utah</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-death" style="--w: 100%"></span>
-            </span>
-            <span class="bar-val">34 <small>(12.2% of 278)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">Texas</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-death" style="--w: 58.8%"></span>
-            </span>
-            <span class="bar-val">20 <small>(4.6% of 435)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">Florida</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-death" style="--w: 41.2%"></span>
-            </span>
-            <span class="bar-val">14 <small>(6.5% of 215)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">North Carolina</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-death" style="--w: 26.5%"></span>
-            </span>
-            <span class="bar-val">9 <small>(2.5% of 361)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">California</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-death" style="--w: 23.5%"></span>
-            </span>
-            <span class="bar-val">8 <small>(1.1% of 703)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">Arizona</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-death" style="--w: 20.6%"></span>
-            </span>
-            <span class="bar-val">7 <small>(3.3% of 211)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">Tennessee</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-death" style="--w: 20.6%"></span>
-            </span>
-            <span class="bar-val">7 <small>(5.9% of 119)</small></span>
-          </li>
-          <li>
-            <span class="bar-label">New York</span>
-            <span class="bar-track" aria-hidden="true">
-              <span class="bar-fill bar-death" style="--w: 20.6%"></span>
-            </span>
-            <span class="bar-val">7 <small>(5.0% of 139)</small></span>
-          </li>
-        </ol>
-        <figcaption class="chart-caption">
-          Top eight states by facilities with at least one documented student death (scale 0 to 34 facilities, out of 206 nationwide). Utah ranks fourth in total facilities (278) and first in locations with recorded deaths (34 facilities, 40 recorded student deaths).
-        </figcaption>
-      </figure>
-    </section>
-
-    <!-- Exceptions (piece-6): data gaps and active investigations -->
-    <section id="gaps" class="piece-6" aria-labelledby="gaps-heading">
-      <h2 id="gaps-heading" class="heading ts-title">What public records still leave out</h2>
-      <div class="records">
-        <table class="records-table">
-          <thead>
-            <tr>
-              <th scope="col">Area</th>
-              <th scope="col">Current status</th>
-              <th scope="col">What we are investigating</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Program types</th>
-              <td class="num">4,389 of 5,165 unspecified (85.0%)</td>
-              <td>Standardizing program categories across state licensing databases (currently only 776 facilities carry labels such as 183 residential treatment centers and 59 wilderness programs).</td>
-            </tr>
-            <tr>
-              <th scope="row">Location precision</th>
-              <td class="num">318 state-only, 24 unmapped</td>
-              <td>Resolving street addresses for programs listed only by state or missing geocodes (3,642 match a street address, 481 ZIP code, 705 city, and 19 county).</td>
-            </tr>
-            <tr>
-              <th scope="row">Staff and operators</th>
-              <td class="num">In progress</td>
-              <td>Mapping who owns, directs, and staffs youth facilities, including operators who reopen under new corporate names after closures or state sanctions.</td>
-            </tr>
-            <tr>
-              <th scope="row">Reported abuses</th>
-              <td class="num">In progress</td>
-              <td>Linking state inspection citations, court filings, and survivor archives to individual programs and dates so abuse histories stay attached to the facility.</td>
-            </tr>
-            <tr>
-              <th scope="row">Funding and ownership</th>
-              <td class="num">In progress</td>
-              <td>Tracing how public school districts, Medicaid, private insurance, and private equity finance youth placements and keep beds filled.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Implication (piece-7): staff accounts, methods, and published work -->
-    <section class="piece-7" aria-labelledby="work-heading">
-      <div class="work panel-block">
-        <h2 id="work-heading" class="subhead ts-title">Anonymous staff survey</h2>
-        <p>
-          Current and former employees know what state inspection summaries omit, including staffing ratios, restraint practices, advance inspection warnings, and corporate ownership chains.
-        </p>
-        <p>
-          Rainy City Labs maintains an anonymous staff survey designed to collect no email addresses and require no account login. Every question is optional, with a separate final section for staff willing to speak in a confidential follow-up interview.
-        </p>
-        <p class="panel-links">
-          <a href="surveys/staff-survey.md">Read the survey questions</a>
+    <div class="shell hero">
+      <div class="hero-main">
+        <h1 class="ts-title">Exposing the troubled teen industry with public data</h1>
+        <p class="hero-lead">
+          Rainy City Labs is an independent research organization using AI, data science, and data visualization to document who worked in youth residential facilities, what happened inside them, what abuses were reported, and how the industry is funded. We treat this system as human trafficking where rapes and murders occur, and we are building a public record so it stops immediately.
         </p>
       </div>
 
-      <div class="context">
-        <h3 class="subhead-sm ts-title">Methods</h3>
-        <p>
-          We combine machine learning extraction, entity resolution, US Census Batch Geocoding (with GeoNames fallbacks), and daily automated data updates. Every published claim and facility record traces back to an underlying public document or named archive.
-        </p>
-      </div>
+      <dl class="hero-telemetry" aria-label="Current dataset counts">
+        <div class="telemetry-item">
+          <dt>Mapped US facilities</dt>
+          <dd id="stat-mapped">5,165</dd>
+        </div>
+        <div class="telemetry-item">
+          <dt>Currently open</dt>
+          <dd id="stat-open" class="accent-cyan">4,067</dd>
+        </div>
+        <div class="telemetry-item">
+          <dt>Locations with student deaths</dt>
+          <dd id="stat-deaths">206</dd>
+        </div>
+        <div class="telemetry-item">
+          <dt>Dataset updated</dt>
+          <dd id="stat-updated">2026-12-23</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
 
-      <div class="other panel-block">
-        <h3 class="subhead-sm ts-title">Published work</h3>
-        <ul class="plain-list">
-          <li>
-            <a href="https://johnspace.xyz/troubled-teens-map/" target="_blank" rel="noopener">US Troubled Teen Facilities Map</a>
-            <span>Interactive daily-updated map of 5,165 US facilities and 206 locations with documented student deaths.</span>
+  <main id="main">
+    <!-- Centerpiece: Live interactive US facilities map -->
+    <section id="map" class="map-section" aria-labelledby="map-heading">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <h2 id="map-heading" class="ts-title">US troubled teen facilities</h2>
+            <p id="map-summary" class="mono-status">Loading live facility records from johnspace.xyz...</p>
+          </div>
+          <a class="mono-link" href="https://johnspace.xyz/troubled-teens-map/" target="_blank" rel="noopener">Open full-screen map</a>
+        </div>
+
+        <div class="map-toolbar" role="region" aria-label="Map filters">
+          <label class="sr-only" for="map-search">Search facility, city, or operator</label>
+          <input
+            id="map-search"
+            class="toolbar-input"
+            type="search"
+            placeholder="Search facility, city, or operator"
+            autocomplete="off"
+          />
+
+          <label class="sr-only" for="map-state">Filter by state</label>
+          <select id="map-state" class="toolbar-select">
+            <option value="">All states</option>
+          </select>
+
+          <div class="toolbar-pills" role="group" aria-label="Filter by status">
+            <label class="filter-pill">
+              <input class="map-status-input" type="checkbox" value="Open" checked />
+              <span class="dot dot-open" aria-hidden="true"></span>
+              <span>Open</span>
+              <span class="pill-count" id="count-open">4,067</span>
+            </label>
+            <label class="filter-pill">
+              <input class="map-status-input" type="checkbox" value="Closed" checked />
+              <span class="dot dot-closed" aria-hidden="true"></span>
+              <span>Closed</span>
+              <span class="pill-count" id="count-closed">920</span>
+            </label>
+            <label class="filter-pill">
+              <input class="map-status-input" type="checkbox" value="Other" checked />
+              <span class="dot dot-other" aria-hidden="true"></span>
+              <span>Other</span>
+              <span class="pill-count" id="count-other">178</span>
+            </label>
+            <label class="filter-pill pill-death">
+              <input id="map-deaths-only" type="checkbox" />
+              <span class="skull-swatch" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 2.5C6.8 2.5 3.5 6 3.5 10.7c0 2.6 1.2 4.8 3.2 6.1v2.7c0 .8.6 1.5 1.5 1.5h7.6c.9 0 1.5-.7 1.5-1.5v-2.7c2-1.3 3.2-3.5 3.2-6.1C20.5 6 17.2 2.5 12 2.5z" fill="#FFFFFF"/><circle cx="8.9" cy="11.2" r="2.05" fill="#000000"/><circle cx="15.1" cy="11.2" r="2.05" fill="#000000"/><path d="M12 13.6l-1.15 2.2h2.3L12 13.6z" fill="#000000"/><path d="M9.4 18.2v2.8M12 18.2v2.8M14.6 18.2v2.8" stroke="#000000" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </span>
+              <span>Student death</span>
+              <span class="pill-count" id="count-deaths">206</span>
+            </label>
+          </div>
+
+          <div class="toolbar-actions">
+            <button id="map-reset" class="toolbar-btn toolbar-btn-accent" type="button" hidden>Reset filters</button>
+            <button id="map-fit-us" class="toolbar-btn" type="button">Reset view</button>
+          </div>
+        </div>
+
+        <div class="map-stage">
+          <div id="facility-map" role="region" aria-label="Interactive US map of troubled teen industry facilities"></div>
+          <div id="map-error" class="map-error" role="alert" hidden></div>
+        </div>
+
+        <div class="map-footnote">
+          <p>
+            Click any facility marker to inspect location details, operators, documented student deaths, and source records. Scroll zoom is disabled until you use the map controls so page scrolling stays unobstructed.
+          </p>
+          <p class="mono-meta">
+            Sources <a href="https://kidsoverprofits.org/open-data/" target="_blank" rel="noopener">Kids Over Profits Open Data</a> (CC BY-SA 4.0) and <a href="https://www.unsilenced.org/facility-deaths/" target="_blank" rel="noopener">Unsilenced Facility Deaths</a>. Geocoded via US Census Batch Geocoder with GeoNames fallbacks.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active investigations and verified data gaps -->
+    <section id="investigations" class="band" aria-labelledby="investigations-heading">
+      <div class="shell">
+        <div class="band-intro">
+          <h2 id="investigations-heading" class="ts-title">Active investigations</h2>
+          <p>
+            We combine automated document parsing, record linkage, and public data visualization to answer four questions about how the industry runs. Every entry published by Rainy City Labs links back to an underlying public document or named archive.
+          </p>
+        </div>
+
+        <div class="dossier-grid">
+          <article class="dossier-cell">
+            <h3>People and operators</h3>
+            <p>
+              Public corporate registries and state licensing files show who owns, directs, and staffs youth programs. We track how operators and employees move between facilities or reopen under new names after closures and sanctions.
+            </p>
+          </article>
+
+          <article class="dossier-cell">
+            <h3>Reported abuses and student deaths</h3>
+            <p>
+              State inspection citations, court dockets, and survivor archives are tied back to specific facilities and dates. In current records, Utah ranks fourth in facility count (278) yet first in locations with documented student deaths (34 facilities, 40 recorded deaths).
+            </p>
+          </article>
+
+          <article class="dossier-cell">
+            <h3>Funding and ownership</h3>
+            <p>
+              Residential youth placements draw money from public school districts, Medicaid, private insurance, family tuition, and private equity firms. Following those funding chains shows who profits when children are confined.
+            </p>
+          </article>
+
+          <article class="dossier-cell">
+            <h3>Legal and institutional structure</h3>
+            <p>
+              Under the Supreme Court decision in <em>Parham v. J.R.</em> (442 U.S. 584, 1979), parents in the United States can commit minor children to a facility without an independent hearing, relying only on a doctor employed by the facility itself.
+            </p>
+          </article>
+        </div>
+
+        <div class="gaps-strip" aria-label="Known gaps in current public records">
+          <div class="gaps-label">Known record gaps</div>
+          <dl class="gaps-list">
+            <div>
+              <dt>Unspecified program type</dt>
+              <dd>4,389 of 5,165 mapped (85.0%)</dd>
+            </div>
+            <div>
+              <dt>State-level approximations only</dt>
+              <dd>318 facilities</dd>
+            </div>
+            <div>
+              <dt>Unmapped US records</dt>
+              <dd>24 of 5,189 records</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Anonymous staff survey / whistleblower section -->
+    <section id="survey" class="band band-elevated" aria-labelledby="survey-heading">
+      <div class="shell split-layout">
+        <div class="split-lead">
+          <h2 id="survey-heading" class="ts-title">Worked in a facility? Share what you saw anonymously</h2>
+          <p class="mono-meta">Staff and contractor reporting intake</p>
+        </div>
+
+        <div class="split-body">
+          <p>
+            Current and former staff members hold evidence that state inspection summaries leave out, including staffing ratios, restraint practices, advance warnings before state visits, and how facilities recruit families and bill payers.
+          </p>
+          <p>
+            Our staff survey is configured to collect no email addresses and require no Google account sign-in. Every question is optional, file uploads are disabled so Google never asks for an identity, and a separate final section lets you choose whether to stay completely anonymous or leave a safe contact channel (such as Signal or ProtonMail) for a confidential follow-up interview.
+          </p>
+
+          <div class="action-row">
+            <!-- Replace href with your published Google Form URL after running surveys/create_staff_survey.gs -->
+            <a class="btn-primary" href="surveys/staff-survey.md">Review the anonymous survey</a>
+            <a class="btn-secondary" href="mailto:johnm.aiken@gmail.com?subject=Rainy%20City%20Labs%20confidential%20tip">Request a confidential interview</a>
+          </div>
+          <p class="mono-note">
+            Google Form deployment script is in <a href="surveys/create_staff_survey.gs">surveys/create_staff_survey.gs</a>. Once launched in Drive, this button points directly to the live intake form.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Published work and contact -->
+    <section id="work" class="band" aria-labelledby="work-heading">
+      <div class="shell">
+        <h2 id="work-heading" class="ts-title">Published work</h2>
+
+        <ul class="pub-list">
+          <li class="pub-row">
+            <span class="pub-type">Interactive map</span>
+            <div class="pub-main">
+              <h3>
+                <a href="https://johnspace.xyz/troubled-teens-map/" target="_blank" rel="noopener">US Troubled Teen Facilities Map</a>
+              </h3>
+              <p>
+                Daily-updated map of 5,165 US residential treatment centers, therapeutic boarding schools, wilderness programs, ranches, group homes, and youth detention facilities, with skull markers on 206 locations with documented student deaths.
+              </p>
+            </div>
+            <a class="pub-go" href="https://johnspace.xyz/troubled-teens-map/" target="_blank" rel="noopener">johnspace.xyz</a>
           </li>
-          <li>
-            <a href="https://www.lowimpactfruit.com/p/a-short-history-of-the-troubled-teen" target="_blank" rel="noopener">A Short History of the Troubled Teen Industry</a>
-            <span>Background on Synanon, residential behavior programs, and <em>Parham v. J.R.</em> (1979) on Low Impact Fruit.</span>
+
+          <li class="pub-row">
+            <span class="pub-type">Essay</span>
+            <div class="pub-main">
+              <h3>
+                <a href="https://www.lowimpactfruit.com/p/a-short-history-of-the-troubled-teen" target="_blank" rel="noopener">A Short History of the Troubled Teen Industry</a>
+              </h3>
+              <p>
+                Historical account of how Synanon, residential behavior programs, and the Supreme Court ruling in <em>Parham v. J.R.</em> (1979) built a private system that confines minors without judicial review.
+              </p>
+            </div>
+            <a class="pub-go" href="https://www.lowimpactfruit.com/p/a-short-history-of-the-troubled-teen" target="_blank" rel="noopener">lowimpactfruit.com</a>
           </li>
         </ul>
       </div>
     </section>
 
-    <!-- Follow up (piece-8): room around the closing heading, action close -->
-    <section id="contact" class="piece-8" aria-labelledby="contact-heading">
-      <h2 id="contact-heading" class="heading ts-title">Share records or reach Rainy City Labs</h2>
-      <p class="context">
-        Rainy City Labs is led by John M. Aiken. Write to send public documents, flag a correction to a facility record, or discuss a confidential interview.
-      </p>
-      <div class="action contact-actions">
-        <a class="ts-button" href="mailto:johnm.aiken@gmail.com">Email johnm.aiken@gmail.com</a>
-        <div class="secondary-links">
-          <a href="https://github.com/mnky9800n" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://www.lowimpactfruit.com/" target="_blank" rel="noopener">Low Impact Fruit</a>
-          <a href="https://rainy-city.com/" target="_blank" rel="noopener">rainy-city.com</a>
+    <section id="contact" class="band band-contact" aria-labelledby="contact-heading">
+      <div class="shell split-layout">
+        <div class="split-lead">
+          <h2 id="contact-heading" class="ts-title">Contact</h2>
+          <p class="mono-meta">Led by John M. Aiken</p>
+        </div>
+
+        <div class="split-body">
+          <p>
+            Send public records, corrections to facility entries, funding documents, or research inquiries to <a href="mailto:johnm.aiken@gmail.com">johnm.aiken@gmail.com</a>.
+          </p>
+          <div class="link-strip">
+            <a href="mailto:johnm.aiken@gmail.com">johnm.aiken@gmail.com</a>
+            <a href="https://github.com/mnky9800n" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.lowimpactfruit.com/" target="_blank" rel="noopener">Low Impact Fruit</a>
+            <a href="https://rainy-city.com/" target="_blank" rel="noopener">rainy-city.com</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
+    <div class="shell footer-inner">
       <span>Rainy City Labs</span>
-      <span>rainycitylabs.org</span>
+      <span class="mono-meta">rainycitylabs.org</span>
     </div>
   </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="map.js"></script>
 </body>
 </html>

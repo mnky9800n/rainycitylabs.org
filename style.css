@@ -679,53 +679,12 @@ select:focus-visible {
   border-bottom: 0;
 }
 
-.band-intro {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.4fr);
-  gap: 1.25rem 3rem;
-  align-items: start;
-  margin-bottom: 2.5rem;
-}
-
 .band h2 {
   margin: 0;
   font-size: clamp(1.6rem, 2.8vw, 2.35rem);
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: #FFFFFF;
-}
-
-.band-intro p {
-  margin: 0;
-  max-width: 60ch;
-  color: var(--ink-soft);
-}
-
-.dossier-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--rule);
-  border-left: 1px solid var(--rule);
-}
-
-.dossier-cell {
-  padding: clamp(1.35rem, 2.6vw, 2rem);
-  border-right: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  background: #06090E;
-}
-
-.dossier-cell h3 {
-  margin: 0 0 0.65rem;
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: #FFFFFF;
-}
-
-.dossier-cell p {
-  margin: 0;
-  color: var(--ink-soft);
-  max-width: 52ch;
 }
 
 /* Split layout for survey & contact */
@@ -879,12 +838,7 @@ select:focus-visible {
 /* Responsive */
 @media (max-width: 900px) {
   .hero,
-  .band-intro,
   .split-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .dossier-grid {
     grid-template-columns: 1fr;
   }
 

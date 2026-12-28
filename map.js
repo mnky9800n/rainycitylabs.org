@@ -61,11 +61,18 @@
   L.control.zoom({ position: "bottomright" }).addTo(map);
 
   L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{y}/{x}{r}.png",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
     {
-      attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
-      subdomains: "abcd",
-      maxZoom: 18,
+      attribution: "Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors",
+      maxZoom: 16,
+    }
+  ).addTo(map);
+
+  L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 16,
+      zIndex: 2,
     }
   ).addTo(map);
 

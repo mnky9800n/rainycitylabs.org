@@ -9,7 +9,7 @@
   const US_ZOOM = 4;
 
   const STATUS_COLORS = {
-    Open: "#38BDF8",
+    Open: "#EC2D55",
     Closed: "#64748B",
     Other: "#EAB308",
   };

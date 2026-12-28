@@ -17,7 +17,7 @@
   --rc-ice: #7EE8FA;
 
   /* Dark-map status markers */
-  --status-open: #38BDF8;
+  --status-open: #EC2D55;
   --status-closed: #64748B;
   --status-other: #EAB308;
 
@@ -464,7 +464,7 @@ select:focus-visible {
 }
 
 .skull-badge.skull-open {
-  border-color: var(--rc-ice);
+  border-color: var(--status-open);
 }
 
 .skull-badge.skull-closed {
@@ -559,7 +559,7 @@ select:focus-visible {
 
 .popup-badge-open {
   background: var(--status-open);
-  color: #000000;
+  color: #FFFFFF;
 }
 
 .popup-badge-closed {

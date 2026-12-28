@@ -1,0 +1,122 @@
+<!-- SPDX-License-Identifier: LicenseRef-MITNC-1.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112" width="360" height="112" shape-rendering="crispEdges" role="img" aria-label="Rainy City Labs logo">
+  <defs>
+    <linearGradient id="rc-blue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0B5FFF" />
+      <stop offset="52%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#7EE8FA" />
+    </linearGradient>
+  </defs>
+
+  <!-- Raincloud (pixel outline inspired by rainy-city.com) -->
+  <g fill="#FFFFFF">
+    <!-- Top crown -->
+    <rect x="30" y="6" width="22" height="3" />
+    <rect x="24" y="9" width="6" height="3" />
+    <rect x="52" y="9" width="6" height="3" />
+    <rect x="20" y="12" width="4" height="3" />
+    <rect x="58" y="12" width="8" height="3" />
+    <rect x="14" y="15" width="6" height="3" />
+    <rect x="66" y="15" width="4" height="3" />
+    <rect x="11" y="18" width="3" height="6" />
+    <rect x="70" y="18" width="3" height="6" />
+    <rect x="14" y="24" width="56" height="3" />
+
+    <!-- Three pixel raindrops -->
+    <rect x="24" y="33" width="3" height="6" />
+    <rect x="27" y="36" width="3" height="6" />
+    <rect x="24" y="42" width="3" height="3" />
+
+    <rect x="44" y="39" width="3" height="6" />
+    <rect x="47" y="42" width="3" height="6" />
+    <rect x="44" y="48" width="3" height="3" />
+
+    <rect x="58" y="33" width="3" height="6" />
+    <rect x="61" y="36" width="3" height="6" />
+    <rect x="58" y="42" width="3" height="3" />
+  </g>
+
+  <!-- Rainy City pixel skyline (buildings, cable bridge, radio spire) -->
+  <g fill="#FFFFFF">
+    <!-- Far left low building -->
+    <rect x="86" y="54" width="3" height="24" />
+    <rect x="89" y="51" width="12" height="3" />
+    <rect x="101" y="54" width="3" height="21" />
+
+    <!-- Thin spire building -->
+    <rect x="112" y="39" width="3" height="9" />
+    <rect x="109" y="48" width="9" height="3" />
+    <rect x="106" y="51" width="3" height="24" />
+    <rect x="118" y="51" width="3" height="12" />
+
+    <!-- Mid flat-top building -->
+    <rect x="121" y="48" width="24" height="3" />
+    <rect x="145" y="48" width="3" height="15" />
+
+    <!-- Tall central tower with antenna -->
+    <rect x="163" y="21" width="3" height="9" />
+    <rect x="151" y="30" width="27" height="3" />
+    <rect x="148" y="33" width="3" height="39" />
+    <rect x="178" y="33" width="3" height="39" />
+
+    <!-- Twin-stepped tower right of center -->
+    <rect x="190" y="39" width="15" height="3" />
+    <rect x="187" y="42" width="3" height="30" />
+    <rect x="205" y="42" width="3" height="30" />
+
+    <!-- Cable-stayed bridge -->
+    <rect x="235" y="51" width="4" height="24" />
+    <rect x="231" y="54" width="4" height="3" />
+    <rect x="239" y="54" width="4" height="3" />
+    <rect x="226" y="57" width="5" height="3" />
+    <rect x="243" y="57" width="5" height="3" />
+    <rect x="221" y="60" width="5" height="3" />
+    <rect x="248" y="60" width="5" height="3" />
+    <rect x="216" y="63" width="5" height="3" />
+    <rect x="253" y="63" width="5" height="3" />
+    <rect x="211" y="66" width="5" height="3" />
+    <rect x="258" y="66" width="5" height="3" />
+    <!-- Inner cables -->
+    <rect x="227" y="63" width="3" height="12" />
+    <rect x="244" y="63" width="3" height="12" />
+    <rect x="219" y="66" width="3" height="9" />
+    <rect x="252" y="66" width="3" height="9" />
+    <!-- Bridge deck -->
+    <rect x="208" y="72" width="60" height="3" />
+
+    <!-- Dome / small building before spire -->
+    <rect x="278" y="54" width="3" height="6" />
+    <rect x="272" y="60" width="15" height="3" />
+    <rect x="269" y="63" width="3" height="12" />
+    <rect x="287" y="63" width="3" height="12" />
+
+    <!-- Tall radio spire on right -->
+    <rect x="313" y="9" width="3" height="18" />
+    <rect x="310" y="27" width="9" height="3" />
+    <rect x="310" y="30" width="3" height="12" />
+    <rect x="316" y="30" width="3" height="12" />
+    <rect x="307" y="42" width="15" height="3" />
+    <rect x="307" y="45" width="3" height="12" />
+    <rect x="319" y="45" width="3" height="12" />
+    <rect x="304" y="57" width="3" height="12" />
+    <rect x="322" y="57" width="3" height="12" />
+    <rect x="301" y="69" width="3" height="6" />
+    <rect x="325" y="69" width="3" height="6" />
+
+    <!-- Baseline horizon -->
+    <rect x="12" y="75" width="336" height="3" />
+  </g>
+
+  <!-- Rainy City blue-to-cyan wordmark bar -->
+  <rect x="12" y="81" width="336" height="3" fill="url(#rc-blue)" />
+  <text
+    x="12"
+    y="107"
+    font-family="'Instrument Sans', system-ui, sans-serif"
+    font-size="25"
+    font-weight="680"
+    letter-spacing="0.01em"
+    fill="url(#rc-blue)"
+    shape-rendering="geometricPrecision"
+  >Rainy City Labs</text>
+</svg>

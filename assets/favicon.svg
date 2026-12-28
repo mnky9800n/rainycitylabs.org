@@ -1,6 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="4" fill="#131A22" />
-  <line x1="9" y1="6" x2="6" y2="26" stroke="#F2F5F8" stroke-width="2.6" stroke-linecap="round" />
-  <line x1="17.5" y1="6" x2="14.5" y2="26" stroke="#F2F5F8" stroke-width="2.6" stroke-linecap="round" />
-  <line x1="26" y1="6" x2="23" y2="26" stroke="#D94B64" stroke-width="2.6" stroke-linecap="round" />
+<!-- SPDX-License-Identifier: LicenseRef-MITNC-1.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <rect width="32" height="32" fill="#0B1018" />
+  <!-- Crisp pixel raincloud -->
+  <g fill="#FFFFFF">
+    <rect x="11" y="5" width="10" height="2" />
+    <rect x="8" y="7" width="3" height="2" />
+    <rect x="21" y="7" width="3" height="2" />
+    <rect x="5" y="9" width="3" height="2" />
+    <rect x="24" y="9" width="3" height="2" />
+    <rect x="4" y="11" width="2" height="4" />
+    <rect x="26" y="11" width="2" height="4" />
+    <rect x="6" y="15" width="20" height="2" />
+  </g>
+  <!-- Three Rainy City blue-to-cyan raindrops -->
+  <rect x="9" y="20" width="2" height="5" fill="#0B5FFF" />
+  <rect x="15" y="22" width="2" height="5" fill="#38BDF8" />
+  <rect x="21" y="20" width="2" height="5" fill="#7EE8FA" />
 </svg>

@@ -728,50 +728,6 @@ select:focus-visible {
   max-width: 52ch;
 }
 
-.gaps-strip {
-  margin-top: 1.75rem;
-  padding: 1.15rem 1.35rem;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1rem 2rem;
-  align-items: center;
-}
-
-.gaps-label {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--rc-cyan);
-  white-space: nowrap;
-}
-
-.gaps-list {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.9rem 2.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.gaps-list div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 0.15rem;
-}
-
-.gaps-list dt {
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-.gaps-list dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  color: var(--ink);
-}
-
 /* Split layout for survey & contact */
 .split-layout {
   display: grid;
@@ -929,10 +885,6 @@ select:focus-visible {
   }
 
   .dossier-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .gaps-strip {
     grid-template-columns: 1fr;
   }
 

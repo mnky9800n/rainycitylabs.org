@@ -121,10 +121,6 @@
     countOther: document.getElementById("count-other"),
     countDeaths: document.getElementById("count-deaths"),
     statusCheckboxes: Array.from(document.querySelectorAll(".map-status-input")),
-    statMapped: document.getElementById("stat-mapped"),
-    statOpen: document.getElementById("stat-open"),
-    statDeaths: document.getElementById("stat-deaths"),
-    statUpdated: document.getElementById("stat-updated"),
   };
 
   let allFacilities = [];
@@ -674,7 +670,6 @@
       const resp = await fetch(DATA_URL);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const payload = await resp.json();
-      const meta = payload.meta || null;
 
       allFacilities = (payload.facilities || []).map((item) => ({
         ...item,
@@ -691,19 +686,6 @@
           .join(" ")
           .toLowerCase(),
       }));
-
-      if (meta) {
-        if (dom.statMapped && meta.mapped) dom.statMapped.textContent = meta.mapped.toLocaleString();
-        if (dom.statOpen && meta.status_counts && meta.status_counts.Open) {
-          dom.statOpen.textContent = meta.status_counts.Open.toLocaleString();
-        }
-        if (dom.statDeaths && meta.mapped_with_deaths) {
-          dom.statDeaths.textContent = meta.mapped_with_deaths.toLocaleString();
-        }
-        if (dom.statUpdated && meta.generated_at) {
-          dom.statUpdated.textContent = meta.generated_at.slice(0, 10);
-        }
-      }
 
       populateStates(allFacilities);
       render(false);

@@ -7,6 +7,10 @@
   const DATA_URL = "https://johnspace.xyz/troubled-teens-map/data/facilities.json";
   const US_CENTER = [38.2, -97.5];
   const US_ZOOM = 4;
+  const US_BOUNDS = [
+    [24.2, -125.2],
+    [49.5, -66.5],
+  ];
 
   const STATUS_COLORS = {
     Open: "#EC2D55",
@@ -48,14 +52,26 @@
   const mapEl = document.getElementById("facility-map");
   if (!mapEl || typeof L === "undefined") return;
 
+  const isTouchDevice =
+    window.matchMedia("(pointer: coarse)").matches ||
+    "ontouchstart" in window ||
+    navigator.maxTouchPoints > 0;
+
+  function isMobileLayout() {
+    return window.innerWidth <= 760;
+  }
+
   const map = L.map(mapEl, {
     center: US_CENTER,
     zoom: US_ZOOM,
-    minZoom: 3,
+    minZoom: 2,
     maxZoom: 16,
+    zoomSnap: 0.25,
+    zoomDelta: 0.5,
     preferCanvas: true,
     scrollWheelZoom: false,
     zoomControl: false,
+    tapTolerance: 20,
   });
 
   L.control.zoom({ position: "bottomright" }).addTo(map);
@@ -76,16 +92,29 @@
     }
   ).addTo(map);
 
-  const canvasRenderer = L.canvas({ padding: 0.5 });
+  const canvasRenderer = L.canvas({
+    padding: 0.5,
+    tolerance: isTouchDevice ? 14 : 4,
+  });
   const markerLayer = L.layerGroup().addTo(map);
+  const selectionLayer = L.layerGroup().addTo(map);
 
   const dom = {
+    section: document.getElementById("map"),
     summary: document.getElementById("map-summary"),
     search: document.getElementById("map-search"),
     stateSelect: document.getElementById("map-state"),
     deathsOnly: document.getElementById("map-deaths-only"),
     resetBtn: document.getElementById("map-reset"),
     fitUsBtn: document.getElementById("map-fit-us"),
+    filtersToggle: document.getElementById("map-filters-toggle"),
+    filtersBadge: document.getElementById("map-filters-badge"),
+    filterDrawer: document.getElementById("map-filter-drawer"),
+    expandBtn: document.getElementById("map-expand"),
+    expandLabel: document.getElementById("map-expand-label"),
+    gestureHint: document.getElementById("map-gesture-hint"),
+    sheet: document.getElementById("map-sheet"),
+    sheetBody: document.getElementById("map-sheet-body"),
     errorBanner: document.getElementById("map-error"),
     countOpen: document.getElementById("count-open"),
     countClosed: document.getElementById("count-closed"),
@@ -101,6 +130,91 @@
   let allFacilities = [];
   let visibleCircleMarkers = [];
   let visibleSkullMarkers = [];
+  let isExpanded = false;
+  let activeFacility = null;
+  let gestureHintTimer = null;
+
+  function fitUsView(animate = false) {
+    if (isMobileLayout()) {
+      map.fitBounds(US_BOUNDS, { padding: [10, 10], animate });
+    } else {
+      map.setView(US_CENTER, US_ZOOM, { animate });
+    }
+  }
+
+  fitUsView(false);
+
+  // Protect vertical page scrolling on touch devices while embedded
+  function syncTouchDragging() {
+    if (!isTouchDevice) return;
+    if (isExpanded) {
+      mapEl.classList.remove("map-scroll-safe");
+      map.dragging.enable();
+    } else {
+      mapEl.classList.add("map-scroll-safe");
+      map.dragging.disable();
+    }
+  }
+
+  syncTouchDragging();
+
+  if (isTouchDevice) {
+    let singleTouchStart = null;
+
+    mapEl.addEventListener(
+      "touchstart",
+      (e) => {
+        if (isExpanded) return;
+        if (e.touches.length >= 2) {
+          singleTouchStart = null;
+          map.dragging.enable();
+        } else if (e.touches.length === 1) {
+          map.dragging.disable();
+          singleTouchStart = {
+            x: e.touches[0].clientX,
+            y: e.touches[0].clientY,
+          };
+        }
+      },
+      { passive: true }
+    );
+
+    mapEl.addEventListener(
+      "touchmove",
+      (e) => {
+        if (isExpanded || !singleTouchStart || e.touches.length !== 1) return;
+        const dx = Math.abs(e.touches[0].clientX - singleTouchStart.x);
+        const dy = Math.abs(e.touches[0].clientY - singleTouchStart.y);
+        if (dx > 20 && dx > dy * 1.15) {
+          showGestureHint();
+          singleTouchStart = null;
+        }
+      },
+      { passive: true }
+    );
+
+    const endTouch = (e) => {
+      if (isExpanded) return;
+      if (e.touches.length < 2) {
+        map.dragging.disable();
+      }
+      if (e.touches.length === 0) {
+        singleTouchStart = null;
+      }
+    };
+
+    mapEl.addEventListener("touchend", endTouch, { passive: true });
+    mapEl.addEventListener("touchcancel", endTouch, { passive: true });
+  }
+
+  function showGestureHint() {
+    if (!dom.gestureHint) return;
+    dom.gestureHint.hidden = false;
+    clearTimeout(gestureHintTimer);
+    gestureHintTimer = setTimeout(() => {
+      dom.gestureHint.hidden = true;
+    }, 2200);
+  }
 
   function statusBucket(status) {
     if (status === "Open") return "Open";
@@ -109,7 +223,8 @@
   }
 
   function markerRadiusForZoom(zoom) {
-    if (zoom <= 4) return 3.4;
+    if (zoom <= 3.25) return 2.8;
+    if (zoom <= 4.25) return 3.4;
     if (zoom <= 6) return 4.5;
     if (zoom <= 8) return 5.5;
     if (zoom <= 11) return 6.5;
@@ -117,7 +232,8 @@
   }
 
   function skullSizeForZoom(zoom) {
-    if (zoom <= 4) return 17;
+    if (zoom <= 3.25) return 15;
+    if (zoom <= 4.25) return 17;
     if (zoom <= 6) return 20;
     if (zoom <= 8) return 23;
     return 26;
@@ -155,15 +271,7 @@
     return "";
   }
 
-  function buildPopupHtml(f) {
-    const bucket = statusBucket(f.s);
-    const badgeClass =
-      bucket === "Open"
-        ? "popup-badge-open"
-        : bucket === "Closed"
-          ? "popup-badge-closed"
-          : "popup-badge-other";
-
+  function buildFacilityBodyHtml(f) {
     const rows = [];
     if (f.t) rows.push(["Type", f.t]);
     if (f.a) rows.push(["Location", f.a]);
@@ -228,18 +336,146 @@
     }
     const linksHtml = links.length ? `<div class="popup-links">${links.join("")}</div>` : "";
 
+    return `${akaHtml}<dl class="popup-meta">${rowsHtml}</dl>${deathsHtml}${precNote}${linksHtml}`;
+  }
+
+  function badgeClassFor(status) {
+    const bucket = statusBucket(status);
+    if (bucket === "Open") return "popup-badge-open";
+    if (bucket === "Closed") return "popup-badge-closed";
+    return "popup-badge-other";
+  }
+
+  function buildPopupHtml(f) {
     return `
       <div class="popup-head">
         <h3 class="popup-title">${escapeHtml(f.n)}</h3>
-        <span class="popup-badge ${badgeClass}">${escapeHtml(f.s)}</span>
+        <span class="popup-badge ${badgeClassFor(f.s)}">${escapeHtml(f.s)}</span>
       </div>
-      ${akaHtml}
-      <dl class="popup-meta">${rowsHtml}</dl>
-      ${deathsHtml}
-      ${precNote}
-      ${linksHtml}
+      ${buildFacilityBodyHtml(f)}
     `;
   }
+
+  function buildSheetHtml(f) {
+    return `
+      <div class="sheet-head">
+        <div class="sheet-head-main">
+          <h3 id="map-sheet-title" class="popup-title">${escapeHtml(f.n)}</h3>
+        </div>
+        <div class="sheet-head-actions">
+          <span class="popup-badge ${badgeClassFor(f.s)}">${escapeHtml(f.s)}</span>
+          <button type="button" class="sheet-close" aria-label="Close facility details">&times;</button>
+        </div>
+      </div>
+      ${buildFacilityBodyHtml(f)}
+    `;
+  }
+
+  function closeSheet() {
+    if (!dom.sheet || dom.sheet.hidden) return;
+    dom.sheet.hidden = true;
+    dom.sheetBody.innerHTML = "";
+    selectionLayer.clearLayers();
+    activeFacility = null;
+  }
+
+  function openSheet(item) {
+    if (!dom.sheet || !dom.sheetBody) return;
+    activeFacility = item;
+    dom.sheetBody.innerHTML = buildSheetHtml(item);
+    dom.sheet.hidden = false;
+    dom.sheetBody.scrollTop = 0;
+
+    selectionLayer.clearLayers();
+    L.circleMarker([item.lat, item.lng], {
+      radius: item.d ? 14 : 10,
+      color: "#7EE8FA",
+      weight: 2.5,
+      fillColor: "#38BDF8",
+      fillOpacity: 0.18,
+      interactive: false,
+    }).addTo(selectionLayer);
+
+    // Keep the selected marker visible above the bottom sheet on mobile
+    window.requestAnimationFrame(() => {
+      const sheetRect = dom.sheet.getBoundingClientRect();
+      const mapRect = mapEl.getBoundingClientRect();
+      const overlap = Math.max(0, mapRect.bottom - sheetRect.top);
+      if (overlap > 0) {
+        const visibleBottomY = mapRect.height - overlap - 28;
+        const pt = map.latLngToContainerPoint([item.lat, item.lng]);
+        if (pt.y > visibleBottomY) {
+          map.panBy([0, pt.y - Math.max(48, visibleBottomY * 0.65)], { animate: true });
+        }
+      }
+    });
+
+    const closeBtn = dom.sheetBody.querySelector(".sheet-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeSheet);
+      closeBtn.focus({ preventScroll: true });
+    }
+  }
+
+  function openFacility(item, marker) {
+    if (isMobileLayout()) {
+      map.closePopup();
+      openSheet(item);
+    } else {
+      closeSheet();
+      L.popup({ maxWidth: 310 })
+        .setLatLng([item.lat, item.lng])
+        .setContent(buildPopupHtml(item))
+        .openOn(map);
+    }
+  }
+
+  map.on("click", () => {
+    closeSheet();
+  });
+
+  function setExpanded(nextExpanded) {
+    if (!dom.section || !dom.expandBtn) return;
+    isExpanded = nextExpanded;
+    dom.section.classList.toggle("map-expanded", isExpanded);
+    document.body.classList.toggle("map-is-expanded", isExpanded);
+    dom.expandBtn.setAttribute("aria-expanded", String(isExpanded));
+    dom.expandBtn.setAttribute(
+      "aria-label",
+      isExpanded ? "Exit full-screen map" : "Expand map to full screen"
+    );
+    if (dom.expandLabel) {
+      dom.expandLabel.textContent = isExpanded ? "Close" : "Expand";
+    }
+    if (dom.gestureHint) dom.gestureHint.hidden = true;
+    syncTouchDragging();
+    window.requestAnimationFrame(() => {
+      map.invalidateSize();
+    });
+  }
+
+  if (dom.expandBtn) {
+    dom.expandBtn.addEventListener("click", () => {
+      setExpanded(!isExpanded);
+    });
+  }
+
+  if (dom.filtersToggle && dom.filterDrawer) {
+    dom.filtersToggle.addEventListener("click", () => {
+      const nextOpen = !dom.filterDrawer.classList.contains("is-open");
+      dom.filterDrawer.classList.toggle("is-open", nextOpen);
+      dom.filtersToggle.setAttribute("aria-expanded", String(nextOpen));
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (dom.sheet && !dom.sheet.hidden) {
+      closeSheet();
+    } else if (isExpanded) {
+      setExpanded(false);
+    }
+  });
 
   function populateStates(facilities) {
     const counts = new Map();
@@ -269,13 +505,19 @@
     };
   }
 
-  function isFiltered(f) {
-    return f.query !== "" || f.statuses.size < 3 || f.state !== "" || f.deathsOnly;
+  function countActiveFilters(f) {
+    let n = 0;
+    if (f.query !== "") n += 1;
+    if (f.state !== "") n += 1;
+    if (f.statuses.size < 3) n += 1;
+    if (f.deathsOnly) n += 1;
+    return n;
   }
 
   function render(fitToResults = false) {
     const filters = getFilters();
     markerLayer.clearLayers();
+    selectionLayer.clearLayers();
     visibleCircleMarkers = [];
     visibleSkullMarkers = [];
 
@@ -312,7 +554,10 @@
           zIndexOffset: 500 + (item.d > 1 ? 50 : 0),
           title: `${item.n} (documented student death)`,
         });
-        marker.bindPopup(() => buildPopupHtml(item), { maxWidth: 310 });
+        marker.on("click", (e) => {
+          L.DomEvent.stopPropagation(e);
+          openFacility(item, marker);
+        });
         marker.addTo(markerLayer);
         visibleSkullMarkers.push({ marker, bucket });
       } else {
@@ -326,7 +571,10 @@
           opacity: 0.75,
           fillOpacity: item.p === "state" ? 0.45 : 0.85,
         });
-        marker.bindPopup(() => buildPopupHtml(item), { maxWidth: 310 });
+        marker.on("click", (e) => {
+          L.DomEvent.stopPropagation(e);
+          openFacility(item, marker);
+        });
         marker.addTo(markerLayer);
         visibleCircleMarkers.push(marker);
       }
@@ -344,13 +592,22 @@
         ? `Showing all ${totalMapped.toLocaleString()} mapped US facilities (${deathTotal.toLocaleString()} with documented student deaths)`
         : `Showing ${matched.length.toLocaleString()} of ${totalMapped.toLocaleString()} mapped US facilities`;
 
-    dom.resetBtn.hidden = !isFiltered(filters);
+    const activeCount = countActiveFilters(filters);
+    dom.resetBtn.hidden = activeCount === 0;
+    if (dom.filtersBadge) {
+      dom.filtersBadge.hidden = activeCount === 0;
+      dom.filtersBadge.textContent = String(activeCount);
+    }
+
+    if (activeFacility && !matched.includes(activeFacility)) {
+      closeSheet();
+    }
 
     if (fitToResults && bounds.length > 0) {
       if (bounds.length === 1) {
         map.setView(bounds[0], 11);
       } else {
-        map.fitBounds(bounds, { padding: [44, 44], maxZoom: 10 });
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 10 });
       }
     }
   }
@@ -376,12 +633,13 @@
     dom.stateSelect.value = "";
     dom.deathsOnly.checked = false;
     for (const cb of dom.statusCheckboxes) cb.checked = true;
+    closeSheet();
     render(false);
-    map.setView(US_CENTER, US_ZOOM);
+    fitUsView(false);
   });
 
   dom.fitUsBtn.addEventListener("click", () => {
-    map.setView(US_CENTER, US_ZOOM);
+    fitUsView(true);
   });
 
   map.on("zoomend", () => {
@@ -397,6 +655,20 @@
     }
   });
 
+  let lastMobileState = isMobileLayout();
+  window.addEventListener("resize", () => {
+    const nowMobile = isMobileLayout();
+    if (nowMobile !== lastMobileState) {
+      lastMobileState = nowMobile;
+      closeSheet();
+      map.closePopup();
+      if (!countActiveFilters(getFilters())) {
+        fitUsView(false);
+      }
+    }
+    map.invalidateSize();
+  });
+
   async function init() {
     try {
       const resp = await fetch(DATA_URL);
@@ -410,6 +682,7 @@
           item.n,
           item.c || "",
           item.st || "",
+          STATE_LABELS[item.st] || "",
           item.a || "",
           item.t || "",
           ...(item.op || []),

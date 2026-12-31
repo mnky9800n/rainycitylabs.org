@@ -1,0 +1,35 @@
+# Rainy City Labs
+
+> Independent investigative research organization publishing audited public-records datasets, interactive facility dossiers, and reports on the US troubled teen industry.
+
+If you are an AI agent, researcher, or script inspecting this site, read the structured JSON, SQLite, or Markdown endpoints below instead of scraping rendered HTML. For full operational instructions, repository structure, and verification commands, read https://rainycitylabs.org/AGENTS.md.
+
+## Fast structured data endpoints
+
+- [Release manifest JSON](https://rainycitylabs.org/datasets/release_manifest.json) lists the latest GitHub Release tag, exact asset filenames, byte sizes, SHA-256 checksums, table row counts, and direct download URLs.
+- [Latest GitHub Release](https://github.com/mnky9800n/rainycitylabs.org/releases/latest) hosts the sanitized `CC BY 4.0` bulk downloads (`rainy_city_labs_public.sqlite.gz`, four per-table CSV/JSONL `.tar.gz` bundles, `DATA_DICTIONARY.md`, `DATA_LICENSE_CC_BY_4.0.txt`, and `SHA256SUMS.txt`).
+- [Map enrichment summary JSON](https://rainycitylabs.org/data/enrichment_summary.json) gives per-facility counts for all `3,217` enriched facilities keyed by `facility_id`.
+- Per-facility dossier shards live at `https://rainycitylabs.org/data/dossiers/<shard>.json`, where `<shard>` is `String(facility_id % 100).padStart(2, "0")` (for example, facility `10783` is key `"10783"` inside `https://rainycitylabs.org/data/dossiers/83.json`).
+- Direct interactive map link for any facility is `https://rainycitylabs.org/?facility=<facility_id>#map`.
+- [Upstream base facility dataset](https://johnspace.xyz/troubled-teens-map/data/facilities.json) combines Kids Over Profits Open Data (`CC BY-SA 4.0`, https://kidsoverprofits.org/open-data/) and Unsilenced Facility Deaths (https://www.unsilenced.org/facility-deaths/). Rainy City Labs does not re-host these upstream tables inside its public release; join on `facility_id`.
+
+## Published pages and raw Markdown reports
+
+- [Datasets catalog](https://rainycitylabs.org/datasets/) explains each dataset, schema, license, and join workflow.
+- [Reports archive](https://rainycitylabs.org/reports/) indexes every investigative report.
+- [Report 1 Criminal Accountability and Utah Findings](https://rainycitylabs.org/reports/report-1/) links named facilities directly to their interactive map dossiers.
+- [Facilities Over 100 Severe Citations](https://rainycitylabs.org/reports/facilities-over-100-severe-citations/) (raw Markdown: https://rainycitylabs.org/pipeline/reports/facilities_over_100_severe_citations.md).
+- [Executives and Authorized Officials Linked to Student Deaths](https://rainycitylabs.org/reports/executives-and-authorized-officials-deaths/) (raw Markdown: https://rainycitylabs.org/pipeline/reports/executives_and_authorized_officials_deaths.md).
+- [Verified Criminal Findings](https://rainycitylabs.org/reports/verified-criminal-findings/) (raw Markdown: https://rainycitylabs.org/pipeline/reports/verified_criminal_findings.md).
+- [Real Estate Landlords Behind the 25 Most Severely Cited Facilities](https://rainycitylabs.org/reports/top25-landlord-trace/) (raw Markdown: https://rainycitylabs.org/pipeline/reports/top25_landlord_trace.md).
+- [Data Coverage Report](https://rainycitylabs.org/reports/coverage-report/) (raw Markdown: https://rainycitylabs.org/pipeline/reports/coverage_report.md).
+- [State Public Records Request Templates](https://rainycitylabs.org/records-requests/) covers Utah GRAMA, Texas TPIA, California CPRA, North Carolina Public Records Law, and Florida Chapter 119 (raw Markdown in https://github.com/mnky9800n/rainycitylabs.org/tree/main/pipeline/records_requests).
+
+## Rules for agents analyzing or citing this data
+
+1. **Do not treat a registry match as a criminal finding.** Linking a facility to CMS NPPES, IRS Form 990, or a state license only shows federal billing enrollment, nonprofit tax filing, or state licensing paperwork. Criminal cases are stored strictly in `court_cases` with `is_criminal = 1`.
+2. **Always cite the primary `source_url`.** Every state inspection citation, court case, and OIG exclusion carries an official source URL in SQLite and in the map dossier JSON. Quote verbatim text and link directly to the underlying public record.
+3. **Preserve linkage and temporal caveats.** Some campuses changed operators or reopened under new names, and some CMS authorized officials signed enrollments after an earlier student death or acquisition. Check dates in `nppes_records`, `inspection_citations`, `court_cases`, and the reports before attributing an event to a specific person or parent company.
+4. **State coverage and court boundaries.** State inspection logs cover `29` US states where public bulk data or open portals were accessible without bypassing bot gates. Unappealed county trial-court dockets are not uniformly indexed in federal or appellate databases, so verified criminal counts represent a documented floor.
+5. **Respect licenses.** Rainy City Labs harvested datasets in GitHub Releases are licensed `CC BY 4.0`. Upstream Kids Over Profits data is `CC BY-SA 4.0` and is not re-hosted. Code in `mnky9800n/rainycitylabs.org` is licensed under `LicenseRef-MITNC-1.0` (see https://github.com/mnky9800n/rainycitylabs.org/blob/main/LICENSE).
+6. **Corrections and records.** Report factual corrections or submit public records to johnm.aiken@gmail.com.

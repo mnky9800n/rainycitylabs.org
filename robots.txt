@@ -1,0 +1,15 @@
+# Rainy City Labs (https://rainycitylabs.org/)
+# Public investigative research and open public-records datasets on the US troubled teen industry.
+#
+# Machine-readable and AI-agent entry points
+#   Agent index (llms.txt)    https://rainycitylabs.org/llms.txt
+#   Agent handbook (AGENTS)   https://rainycitylabs.org/AGENTS.md
+#   Dataset manifest (JSON)   https://rainycitylabs.org/datasets/release_manifest.json
+#   Map enrichment summary    https://rainycitylabs.org/data/enrichment_summary.json
+#   Facility dossier shards   https://rainycitylabs.org/data/dossiers/<id % 100, zero-padded 2 digits>.json
+#   Bulk GitHub Releases      https://github.com/mnky9800n/rainycitylabs.org/releases/latest
+
+User-agent: *
+Allow: /
+
+Sitemap: https://rainycitylabs.org/sitemap.xml

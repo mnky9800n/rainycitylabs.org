@@ -1,0 +1,322 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-MITNC-1.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Public Datasets | Rainy City Labs</title>
+  <meta name="description" content="Download Rainy City Labs open datasets covering CMS NPPES registrations, IRS Form 990 filings, 29-state abuse and inspection citations, verified court cases, and HHS OIG exclusions under CC BY 4.0." />
+  <link rel="canonical" href="https://rainycitylabs.org/datasets/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rainycitylabs.org/datasets/" />
+  <meta property="og:site_name" content="Rainy City Labs" />
+  <meta property="og:title" content="Public Datasets | Rainy City Labs" />
+  <meta property="og:description" content="Download Rainy City Labs open datasets covering CMS NPPES registrations, IRS Form 990 filings, 29-state abuse and inspection citations, verified court cases, and HHS OIG exclusions under CC BY 4.0." />
+  <meta property="og:image" content="https://rainycitylabs.org/assets/us-facilities-map.png" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/taste/font.css" />
+  <link rel="stylesheet" href="/assets/taste/menu.css" />
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/assets/taste/menu.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="shell header-bar">
+      <nav class="site-nav" data-ts-menu="Menu" aria-label="Primary">
+        <a class="brand-logo" href="/" rel="home">
+          <img src="/assets/rainy-city-labs-logo.png" width="846" height="648" alt="Rainy City Labs" />
+        </a>
+        <a href="/#map">Map</a>
+        <a href="/datasets/" class="is-current">Datasets</a>
+        <a href="/reports/">Reports</a>
+        <a href="/#survey">Staff survey</a>
+        <a href="/#support">Support</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </div>
+
+    <div class="shell page-hero">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Datasets</span></nav>
+      <h1 class="ts-title">Rainy City Labs public datasets</h1>
+      <p class="hero-lead">Download the merged SQLite database and per-domain public bundles covering federal healthcare registrations, nonprofit finances, 29-state abuse and inspection citations, verified court dockets, and HHS OIG exclusions. All Rainy City Labs data is published under CC BY 4.0.</p>
+      <div class="page-meta-row"><span>Release v2026-12-31</span><span>84,650 inspection citations</span><span>360 verified court cases</span><span>CC BY 4.0 data / MITNC-1.0 code</span></div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="band band-elevated" aria-labelledby="downloads-heading">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <h2 id="downloads-heading" class="ts-title">Bulk downloads (<span data-release-tag>v2026-12-31</span>)</h2>
+            <p class="mono-status">Data licensed under CC BY 4.0. Harvesting and analysis code licensed under MITNC-1.0.</p>
+          </div>
+          <a class="mono-link" data-release-page-link href="https://github.com/mnky9800n/rainycitylabs.org/releases/tag/v2026-12-31" target="_blank" rel="noopener">GitHub Release <span data-release-tag>v2026-12-31</span></a>
+        </div>
+        <div class="dataset-grid">
+          
+          <article class="dataset-card report-card-featured" data-asset-card="rainy_city_labs_public.sqlite.gz">
+            <div class="card-kicker">
+              <span>Complete merged SQLite</span>
+              <span class="mono-meta" data-asset-size="rainy_city_labs_public.sqlite.gz">21.02 MB</span>
+            </div>
+            <h3>Rainy City Labs Public SQLite Database</h3>
+            <p>Single gzipped SQLite database holding all 15 Rainy City Labs harvested tables keyed by facility_id (zero re-hosted Kids Over Profits or Unsilenced rows; phone fields stripped). Join directly against upstream facilities.json.</p>
+            <p class="card-meta">22,982 NPPES | 988 990 orgs | 84,650 citations | 360 court cases | 12 OIG rows</p>
+            <p class="sha-line" data-asset-sha="rainy_city_labs_public.sqlite.gz">SHA-256 f1822f43c60514d673c21e9764dcf191a77b15af35a7dda58ff9a981551b9e54</p>
+            <div class="card-actions">
+              <a class="btn-primary" data-asset-link="rainy_city_labs_public.sqlite.gz" href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/rainy_city_labs_public.sqlite.gz" target="_blank" rel="noopener">Download rainy_city_labs_public.sqlite.gz</a>
+            </div>
+          </article>
+        
+
+          <article class="dataset-card" data-asset-card="inspections_29states_bundle.tar.gz">
+            <div class="card-kicker">
+              <span>29-state licensing logs</span>
+              <span class="mono-meta" data-asset-size="inspections_29states_bundle.tar.gz">21.60 MB</span>
+            </div>
+            <h3>State Licensing, Inspection, and Abuse Citations</h3>
+            <p>Harvested state licensing rosters, inspection statements of deficiencies, enforcement actions, harm flags, and verbatim finding excerpts across 29 states, linked to mapped facilities.</p>
+            <p class="card-meta">8,855 licenses | 1,958 facility links | 84,650 citations (27,828 severe across 920 matched facilities)</p>
+            <p class="sha-line" data-asset-sha="inspections_29states_bundle.tar.gz">SHA-256 c8be7c666e4888fd6525786a1e62ed4279f5b8b1e66105fc610b6e473afcc047</p>
+            <div class="card-actions">
+              <a class="btn-primary" data-asset-link="inspections_29states_bundle.tar.gz" href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/inspections_29states_bundle.tar.gz" target="_blank" rel="noopener">Download inspections_29states_bundle.tar.gz</a>
+            </div>
+          </article>
+        
+
+          <article class="dataset-card" data-asset-card="nppes_bundle.tar.gz">
+            <div class="card-kicker">
+              <span>Federal provider registry</span>
+              <span class="mono-meta" data-asset-size="nppes_bundle.tar.gz">6.40 MB</span>
+            </div>
+            <h3>CMS NPPES Enrollments and Authorized Officials</h3>
+            <p>Youth residential treatment taxonomy NPIs, legal business names, parent organizations, and named Authorized Officials with titles and credentials (telephone columns stripped).</p>
+            <p class="card-meta">22,982 NPI records | 4,523 facility links</p>
+            <p class="sha-line" data-asset-sha="nppes_bundle.tar.gz">SHA-256 fce5b40f195ebea72cb03fa9334d56c23af603add6337dc027f43110d742d066</p>
+            <div class="card-actions">
+              <a class="btn-primary" data-asset-link="nppes_bundle.tar.gz" href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/nppes_bundle.tar.gz" target="_blank" rel="noopener">Download nppes_bundle.tar.gz</a>
+            </div>
+          </article>
+        
+
+          <article class="dataset-card" data-asset-card="irs990_bundle.tar.gz">
+            <div class="card-kicker">
+              <span>Nonprofit finances and executives</span>
+              <span class="mono-meta" data-asset-size="irs990_bundle.tar.gz">4.31 MB</span>
+            </div>
+            <h3>IRS Form 990 Filings, Officer Pay, and Schedules J, L, R</h3>
+            <p>Nonprofit revenues, expenses, assets, Part VII and Schedule J executive compensation, Schedule L interested-person transactions, and Schedule R related entities parsed from IRS 990 XML and ProPublica.</p>
+            <p class="card-meta">988 orgs | 12,035 filings | 36,260 officer rows | 5,978 Schedule R | 956 Schedule L</p>
+            <p class="sha-line" data-asset-sha="irs990_bundle.tar.gz">SHA-256 46c7a8069904c722b6d704b2b5f9c8182618d5ee34ae0799895f46f9c2a4c604</p>
+            <div class="card-actions">
+              <a class="btn-primary" data-asset-link="irs990_bundle.tar.gz" href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/irs990_bundle.tar.gz" target="_blank" rel="noopener">Download irs990_bundle.tar.gz</a>
+            </div>
+          </article>
+        
+
+          <article class="dataset-card" data-asset-card="courts_and_oig_bundle.tar.gz">
+            <div class="card-kicker">
+              <span>Federal and state courts + HHS OIG</span>
+              <span class="mono-meta" data-asset-size="courts_and_oig_bundle.tar.gz">212.3 KB</span>
+            </div>
+            <h3>Verified Court Cases and HHS OIG LEIE Exclusions</h3>
+            <p>Authenticated CourtListener v4 RECAP federal dockets, appellate opinions, DOJ announcements, verified county death prosecutions, and cross-verified HHS OIG LEIE exclusions.</p>
+            <p class="card-meta">360 court cases (28 criminal) across 168 facilities | 12 verified OIG exclusions</p>
+            <p class="sha-line" data-asset-sha="courts_and_oig_bundle.tar.gz">SHA-256 226e335c4bb9f660699f6fb0cebeaf34dcea3aece813278b221be1846654d8ce</p>
+            <div class="card-actions">
+              <a class="btn-primary" data-asset-link="courts_and_oig_bundle.tar.gz" href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/courts_and_oig_bundle.tar.gz" target="_blank" rel="noopener">Download courts_and_oig_bundle.tar.gz</a>
+            </div>
+          </article>
+        
+
+          <article class="dataset-card">
+            <div class="card-kicker">
+              <span>Live web API shards</span>
+              <span class="mono-meta">23 MB total</span>
+            </div>
+            <h3>Live Map Enrichment Summary and Dossier Shards</h3>
+            <p>Static JSON files powering the interactive map directly on rainycitylabs.org. Fetch enrichment_summary.json for per-facility counts, then load data/dossiers/{fid % 100:02d}.json for every citation, court case, OIG record, NPI, and 990 filing.</p>
+            <p class="card-meta">3,217 enriched facilities | 100 deterministic JSON shards | CC BY 4.0</p>
+            <div class="card-actions">
+              <a class="btn-secondary" href="/data/enrichment_summary.json" target="_blank" rel="noopener">enrichment_summary.json</a>
+              <a class="btn-secondary" href="/#map">Explore on map</a>
+            </div>
+          </article>
+            
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="schema-heading">
+      <div class="shell prose prose-wide">
+        <h2 id="schema-heading">Table Row Counts and Join Instructions</h2>
+        <p>
+          Rainy City Labs does not re-host the upstream Kids Over Profits facility roster or Unsilenced memorial records. Every match table carries the integer <code>facility_id</code> matching <code>facilities[].id</code> in the upstream directory so journalists, researchers, and attorneys can join both datasets cleanly. Personal and official telephone columns are stripped from the public NPPES release.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Table</th><th class="num">Rows</th><th>Contents</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>nppes_records</code></td><td class="num">22,982</td><td>CMS NPPES youth residential taxonomy registrations and named Authorized Officials (phones stripped)</td></tr>
+              <tr><td><code>facility_nppes_matches</code></td><td class="num">4,523</td><td>Scored links between facility_id and organizational NPI</td></tr>
+              <tr><td><code>irs990_orgs</code></td><td class="num">988</td><td>Nonprofit organizations with latest IRS Form 990 revenue, expenses, assets, and ProPublica links</td></tr>
+              <tr><td><code>irs990_filings</code></td><td class="num">12,035</td><td>Multi-year Form 990 filings including government grants and functional expenses</td></tr>
+              <tr><td><code>irs990_people</code></td><td class="num">36,260</td><td>Part VII and Schedule J officers, directors, trustees, and key employee compensation</td></tr>
+              <tr><td><code>irs990_schedule_r</code></td><td class="num">5,978</td><td>Related tax-exempt and for-profit entities from Schedule R</td></tr>
+              <tr><td><code>irs990_schedule_l</code></td><td class="num">956</td><td>Transactions with interested persons from Schedule L</td></tr>
+              <tr><td><code>facility_990_matches</code></td><td class="num">1,401</td><td>Scored links between facility_id and nonprofit EIN</td></tr>
+              <tr><td><code>state_licenses</code></td><td class="num">8,855</td><td>State-licensed youth residential programs across 29 states</td></tr>
+              <tr><td><code>facility_license_matches</code></td><td class="num">1,958</td><td>Scored links between facility_id and state license keys</td></tr>
+              <tr><td><code>inspection_citations</code></td><td class="num">84,650</td><td>State inspection findings, severity ratings, 16 harm flags, verbatim excerpts, and official source URLs</td></tr>
+              <tr><td><code>court_cases</code></td><td class="num">360</td><td>Verified federal and state criminal prosecutions, civil abuse/wrongful-death suits, and FCA actions</td></tr>
+              <tr><td><code>facility_court_matches</code></td><td class="num">295</td><td>Links between facility_id and verified court cases</td></tr>
+              <tr><td><code>oig_exclusions</code></td><td class="num">12</td><td>Verified HHS OIG LEIE exclusions matched to youth-RTC NPIs and authorized officials</td></tr>
+              <tr><td><code>facility_oig_matches</code></td><td class="num">2</td><td>Links between facility_id and verified HHS OIG exclusions</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Joining With Upstream Facility Coordinates in Python</h3>
+        <pre><code>import gzip, json, sqlite3, urllib.request
+
+# 1. Fetch upstream Kids Over Profits facility directory (CC BY-SA 4.0)
+with urllib.request.urlopen(&quot;https://johnspace.xyz/troubled-teens-map/data/facilities.json&quot;) as r:
+    facs = {f[&quot;id&quot;]: f for f in json.loads(r.read().decode())[&quot;facilities&quot;]}
+
+# 2. Decompress rainy_city_labs_public.sqlite.gz and query by facility_id
+conn = sqlite3.connect(&quot;rainy_city_labs_public.sqlite&quot;)
+for fid, severe_cnt in conn.execute(&quot;&quot;&quot;
+    SELECT fl.facility_id, COUNT(DISTINCT ic.citation_id) AS sev
+    FROM facility_license_matches fl
+    JOIN inspection_citations ic ON ic.license_key = fl.license_key
+    WHERE ic.is_severe = 1
+    GROUP BY fl.facility_id
+    ORDER BY sev DESC
+    LIMIT 10
+&quot;&quot;&quot;):
+    f = facs.get(fid, {})
+    print(fid, f.get(&quot;n&quot;), f.get(&quot;st&quot;), severe_cnt)</code></pre>
+
+        
+        <h3>Release <span data-release-tag>v2026-12-31</span> Checksums and Verification</h3>
+        <p>Verify every downloaded archive against <a data-sha256sums-link href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>, <a data-asset-link="DATA_DICTIONARY.md" href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/DATA_DICTIONARY.md" target="_blank" rel="noopener">DATA_DICTIONARY.md</a>, and <a href="/datasets/release_manifest.json" target="_blank" rel="noopener">release_manifest.json</a> on the <a data-release-page-link href="https://github.com/mnky9800n/rainycitylabs.org/releases/tag/v2026-12-31" target="_blank" rel="noopener">GitHub Release page</a>.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Asset filename</th><th class="num">Size</th><th>SHA-256 checksum</th></tr>
+            </thead>
+            <tbody id="manifest-checksums-body">
+              <tr><td><a href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/rainy_city_labs_public.sqlite.gz" target="_blank" rel="noopener"><code>rainy_city_labs_public.sqlite.gz</code></a></td><td class="num">21.02 MB</td><td><code>f1822f43c60514d673c21e9764dcf191a77b15af35a7dda58ff9a981551b9e54</code></td></tr><tr><td><a href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/nppes_bundle.tar.gz" target="_blank" rel="noopener"><code>nppes_bundle.tar.gz</code></a></td><td class="num">6.40 MB</td><td><code>fce5b40f195ebea72cb03fa9334d56c23af603add6337dc027f43110d742d066</code></td></tr><tr><td><a href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/irs990_bundle.tar.gz" target="_blank" rel="noopener"><code>irs990_bundle.tar.gz</code></a></td><td class="num">4.31 MB</td><td><code>46c7a8069904c722b6d704b2b5f9c8182618d5ee34ae0799895f46f9c2a4c604</code></td></tr><tr><td><a href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/inspections_29states_bundle.tar.gz" target="_blank" rel="noopener"><code>inspections_29states_bundle.tar.gz</code></a></td><td class="num">21.60 MB</td><td><code>c8be7c666e4888fd6525786a1e62ed4279f5b8b1e66105fc610b6e473afcc047</code></td></tr><tr><td><a href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/courts_and_oig_bundle.tar.gz" target="_blank" rel="noopener"><code>courts_and_oig_bundle.tar.gz</code></a></td><td class="num">212.3 KB</td><td><code>226e335c4bb9f660699f6fb0cebeaf34dcea3aece813278b221be1846654d8ce</code></td></tr><tr><td><a href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/DATA_LICENSE_CC_BY_4.0.txt" target="_blank" rel="noopener"><code>DATA_LICENSE_CC_BY_4.0.txt</code></a></td><td class="num">3.6 KB</td><td><code>6a245ea706e49cc0fc34dc0e6ba4deeaf85de6d7cdfd7fb2bfef3a96124fe9c3</code></td></tr><tr><td><a href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/DATA_DICTIONARY.md" target="_blank" rel="noopener"><code>DATA_DICTIONARY.md</code></a></td><td class="num">41.3 KB</td><td><code>18c371e3b69f6968ee90e98af086de57e9a85f67f5dbd3a7e208421addef23e7</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        
+      </div>
+    </section>
+
+    <section class="band band-elevated" aria-labelledby="upstream-heading">
+      <div class="shell prose prose-wide">
+        <h2 id="upstream-heading">Upstream Sources and Missing State Records</h2>
+        <p>Rainy City Labs builds on open public directories and official government portals. Fetch the upstream facility directory directly from its maintainers:</p>
+        <ul>
+          <li><a href="https://kidsoverprofits.org/open-data/" target="_blank" rel="noopener">Kids Over Profits Open Data</a> (CC BY-SA 4.0) for the core 5,171-facility US directory and curated lawsuits index.</li>
+          <li><a href="https://www.unsilenced.org/facility-deaths/" target="_blank" rel="noopener">Unsilenced Facility Deaths</a> for documented student deaths across US youth residential programs.</li>
+          <li><a href="https://npiregistry.cms.hhs.gov/" target="_blank" rel="noopener">CMS NPPES Registry</a> for federal healthcare provider registrations and Authorized Officials.</li>
+          <li><a href="https://projects.propublica.org/nonprofits/" target="_blank" rel="noopener">ProPublica Nonprofit Explorer and IRS Form 990 XML</a> for tax-exempt financial filings and officer pay.</li>
+          <li><a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener / Free Law Project (RECAP and appellate opinions)</a> and <a href="https://www.justice.gov/news" target="_blank" rel="noopener">US Department of Justice</a> for verified court dockets and enforcement releases.</li>
+          <li><a href="https://oig.hhs.gov/exclusions/" target="_blank" rel="noopener">HHS OIG List of Excluded Individuals and Entities (LEIE)</a> for federal healthcare exclusions.</li>
+          <li>29 state child-care, mental-health, and human-services licensing portals (detailed in the <a href="/reports/coverage-report/">Data Coverage Report</a>).</li>
+        </ul>
+        <div class="callout-box callout-box-cyan">
+          <h3>Help Fill the Remaining State Gaps</h3>
+          <p>
+            Several high-volume states drop inspection reports after 36 months or keep historical abuse files offline. Download and file our six ready-to-send <a href="/records-requests/">State Public Records Request Templates</a> for Utah GRAMA, Texas TPIA, California CPRA, North Carolina Public Records Law, and Florida DCF and AHCA.
+          </p>
+        </div>
+        <p class="mono-meta">
+          License summary: Harvested Rainy City Labs datasets are released under <a data-asset-link="DATA_LICENSE_CC_BY_4.0.txt" href="https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/DATA_LICENSE_CC_BY_4.0.txt" target="_blank" rel="noopener">CC BY 4.0</a>. Source code and harvesting scripts in <a href="https://github.com/mnky9800n/rainycitylabs.org" target="_blank" rel="noopener">mnky9800n/rainycitylabs.org</a> (under <code>pipeline/</code>) are licensed under MITNC-1.0. Send corrections or newly obtained public records to <a href="mailto:johnm.aiken@gmail.com">johnm.aiken@gmail.com</a>.
+        </p>
+      </div>
+    </section>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>Rainy City Labs</span>
+      <span class="mono-meta">rainycitylabs.org</span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      function fmtBytes(n) {
+        if (typeof n !== "number" || !Number.isFinite(n)) return "";
+        if (n >= 1024 * 1024 * 1024) return (n / (1024 ** 3)).toFixed(2) + " GB";
+        if (n >= 1024 * 1024) return (n / (1024 ** 2)).toFixed(2) + " MB";
+        if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
+        return n + " B";
+      }
+      function escHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      fetch("/datasets/release_manifest.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((m) => {
+          if (!m || !Array.isArray(m.assets)) return;
+          if (m.release_tag) {
+            document.querySelectorAll("[data-release-tag]").forEach((el) => {
+              el.textContent = m.release_tag;
+            });
+          }
+          if (m.release_url) {
+            document.querySelectorAll("[data-release-page-link]").forEach((el) => {
+              el.setAttribute("href", m.release_url);
+            });
+          }
+          if (m.sha256sums_url) {
+            document.querySelectorAll("[data-sha256sums-link]").forEach((el) => {
+              el.setAttribute("href", m.sha256sums_url);
+            });
+          }
+          const byName = new Map();
+          for (const a of m.assets) {
+            if (a && a.filename) byName.set(a.filename, a);
+          }
+          for (const [fname, a] of byName.entries()) {
+            document.querySelectorAll(`[data-asset-link="${CSS.escape(fname)}"]`).forEach((el) => {
+              if (a.download_url) el.setAttribute("href", a.download_url);
+            });
+            document.querySelectorAll(`[data-asset-size="${CSS.escape(fname)}"]`).forEach((el) => {
+              if (typeof a.bytes === "number") el.textContent = fmtBytes(a.bytes);
+            });
+            document.querySelectorAll(`[data-asset-sha="${CSS.escape(fname)}"]`).forEach((el) => {
+              if (a.sha256) {
+                el.textContent = "SHA-256 " + a.sha256;
+                el.hidden = false;
+              }
+            });
+          }
+          const tbody = document.getElementById("manifest-checksums-body");
+          if (tbody && m.assets.length) {
+            tbody.innerHTML = m.assets
+              .map((a) => `<tr><td><a href="${escHtml(a.download_url || "")}" target="_blank" rel="noopener"><code>${escHtml(a.filename || "")}</code></a></td><td class="num">${escHtml(fmtBytes(a.bytes))}</td><td><code>${escHtml(a.sha256 || "")}</code></td></tr>`)
+              .join("");
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+
+</body>
+</html>

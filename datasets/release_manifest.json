@@ -1,0 +1,218 @@
+{
+  "release_tag": "v2026-12-31",
+  "release_date": "2026-12-31",
+  "generated_at_utc": "2026-12-31T06:18:13.840917+00:00",
+  "source_db_built_at_utc": "2026-12-31T06:08:11.069256+00:00",
+  "repository": "mnky9800n/rainycitylabs.org",
+  "release_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/tag/v2026-12-31",
+  "manifest_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/release_manifest.json",
+  "sha256sums_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/SHA256SUMS.txt",
+  "data_license": "CC BY 4.0",
+  "code_license": "LicenseRef-MITNC-1.0",
+  "contact_email": "johnm.aiken@gmail.com",
+  "upstream_not_rehosted": [
+    {
+      "name": "Kids Over Profits Open Data (facilities.json)",
+      "url": "https://kidsoverprofits.org/open-data/",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "name": "Unsilenced Facility Deaths",
+      "url": "https://www.unsilenced.org/facility-deaths/"
+    }
+  ],
+  "privacy_redactions": {
+    "phone_columns_stripped": true,
+    "stripped_columns": {
+      "nppes_records": [
+        "official_phone",
+        "phone",
+        "practice_phone"
+      ],
+      "facility_nppes_matches": [
+        "authorized_official_phone"
+      ],
+      "state_licenses": [
+        "phone"
+      ]
+    },
+    "stripped_json_keys": [
+      "practice_locations_json[].telephone_number",
+      "practice_locations_json[].fax_number"
+    ]
+  },
+  "summary_stats": {
+    "unique_matched_nppes_facilities": 2446,
+    "unique_matched_990_facilities": 1399,
+    "unique_matched_license_facilities": 1350,
+    "unique_matched_court_facilities": 168,
+    "unique_matched_oig_facilities": 2,
+    "severe_citations_total": 27828,
+    "states_covered": 29,
+    "criminal_cases_total": 28,
+    "civil_cases_total": 332
+  },
+  "table_row_counts": {
+    "dataset_metadata": 29,
+    "nppes_records": 22982,
+    "facility_nppes_matches": 4523,
+    "irs990_orgs": 988,
+    "irs990_filings": 12035,
+    "irs990_people": 36260,
+    "irs990_schedule_r": 5978,
+    "irs990_schedule_l": 956,
+    "facility_990_matches": 1401,
+    "state_licenses": 8855,
+    "facility_license_matches": 1958,
+    "inspection_citations": 84650,
+    "court_cases": 360,
+    "facility_court_matches": 295,
+    "oig_exclusions": 12,
+    "facility_oig_matches": 2
+  },
+  "total_content_asset_bytes": 56175056,
+  "assets": [
+    {
+      "filename": "rainy_city_labs_public.sqlite.gz",
+      "bytes": 22037906,
+      "sha256": "f1822f43c60514d673c21e9764dcf191a77b15af35a7dda58ff9a981551b9e54",
+      "download_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/rainy_city_labs_public.sqlite.gz",
+      "format": "sqlite3+gzip",
+      "description": "Unified Rainy City Labs public SQLite database (15 harvested tables plus dataset_metadata; no Kids Over Profits facilities table; phone fields stripped)",
+      "tables": [
+        "dataset_metadata",
+        "nppes_records",
+        "facility_nppes_matches",
+        "irs990_orgs",
+        "irs990_filings",
+        "irs990_people",
+        "irs990_schedule_r",
+        "irs990_schedule_l",
+        "facility_990_matches",
+        "state_licenses",
+        "facility_license_matches",
+        "inspection_citations",
+        "court_cases",
+        "facility_court_matches",
+        "oig_exclusions",
+        "facility_oig_matches"
+      ],
+      "row_counts": {
+        "dataset_metadata": 29,
+        "nppes_records": 22982,
+        "facility_nppes_matches": 4523,
+        "irs990_orgs": 988,
+        "irs990_filings": 12035,
+        "irs990_people": 36260,
+        "irs990_schedule_r": 5978,
+        "irs990_schedule_l": 956,
+        "facility_990_matches": 1401,
+        "state_licenses": 8855,
+        "facility_license_matches": 1958,
+        "inspection_citations": 84650,
+        "court_cases": 360,
+        "facility_court_matches": 295,
+        "oig_exclusions": 12,
+        "facility_oig_matches": 2
+      }
+    },
+    {
+      "filename": "nppes_bundle.tar.gz",
+      "bytes": 6706238,
+      "sha256": "fce5b40f195ebea72cb03fa9334d56c23af603add6337dc027f43110d742d066",
+      "download_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/nppes_bundle.tar.gz",
+      "format": "tar+gzip (csv, jsonl)",
+      "description": "CMS NPPES NPI-2 organization records and facility linkage table (CSV and JSONL, phone fields removed)",
+      "tables": [
+        "nppes_records",
+        "facility_nppes_matches"
+      ],
+      "row_counts": {
+        "nppes_records": 22982,
+        "facility_nppes_matches": 4523
+      }
+    },
+    {
+      "filename": "irs990_bundle.tar.gz",
+      "bytes": 4519149,
+      "sha256": "46c7a8069904c722b6d704b2b5f9c8182618d5ee34ae0799895f46f9c2a4c604",
+      "download_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/irs990_bundle.tar.gz",
+      "format": "tar+gzip (csv, jsonl)",
+      "description": "IRS Form 990 organizations, filings, Part VII and Schedule J personnel, Schedule R, Schedule L, and facility linkage table (CSV and JSONL)",
+      "tables": [
+        "irs990_orgs",
+        "irs990_filings",
+        "irs990_people",
+        "irs990_schedule_r",
+        "irs990_schedule_l",
+        "facility_990_matches"
+      ],
+      "row_counts": {
+        "irs990_orgs": 988,
+        "irs990_filings": 12035,
+        "irs990_people": 36260,
+        "irs990_schedule_r": 5978,
+        "irs990_schedule_l": 956,
+        "facility_990_matches": 1401
+      }
+    },
+    {
+      "filename": "inspections_29states_bundle.tar.gz",
+      "bytes": 22648395,
+      "sha256": "c8be7c666e4888fd6525786a1e62ed4279f5b8b1e66105fc610b6e473afcc047",
+      "download_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/inspections_29states_bundle.tar.gz",
+      "format": "tar+gzip (csv, jsonl)",
+      "description": "State youth residential licenses, facility linkage table, and inspection citations across 29 US states (CSV and JSONL, phone field removed)",
+      "tables": [
+        "state_licenses",
+        "facility_license_matches",
+        "inspection_citations"
+      ],
+      "row_counts": {
+        "state_licenses": 8855,
+        "facility_license_matches": 1958,
+        "inspection_citations": 84650
+      }
+    },
+    {
+      "filename": "courts_and_oig_bundle.tar.gz",
+      "bytes": 217387,
+      "sha256": "226e335c4bb9f660699f6fb0cebeaf34dcea3aece813278b221be1846654d8ce",
+      "download_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/courts_and_oig_bundle.tar.gz",
+      "format": "tar+gzip (csv, jsonl)",
+      "description": "Verified federal and state criminal cases, civil abuse and False Claims Act lawsuits, HHS OIG LEIE exclusions, and facility linkage tables (CSV and JSONL)",
+      "tables": [
+        "court_cases",
+        "facility_court_matches",
+        "oig_exclusions",
+        "facility_oig_matches"
+      ],
+      "row_counts": {
+        "court_cases": 360,
+        "facility_court_matches": 295,
+        "oig_exclusions": 12,
+        "facility_oig_matches": 2
+      }
+    },
+    {
+      "filename": "DATA_LICENSE_CC_BY_4.0.txt",
+      "bytes": 3676,
+      "sha256": "6a245ea706e49cc0fc34dc0e6ba4deeaf85de6d7cdfd7fb2bfef3a96124fe9c3",
+      "download_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/DATA_LICENSE_CC_BY_4.0.txt",
+      "format": "text/plain",
+      "description": "CC BY 4.0 data license, upstream CC BY-SA 4.0 attribution notice, and public-record scope",
+      "tables": [],
+      "row_counts": {}
+    },
+    {
+      "filename": "DATA_DICTIONARY.md",
+      "bytes": 42305,
+      "sha256": "18c371e3b69f6968ee90e98af086de57e9a85f67f5dbd3a7e208421addef23e7",
+      "download_url": "https://github.com/mnky9800n/rainycitylabs.org/releases/download/v2026-12-31/DATA_DICTIONARY.md",
+      "format": "text/markdown",
+      "description": "Public dataset dictionary with exact row counts, schemas, upstream attribution, join snippet, and corrections contact",
+      "tables": [],
+      "row_counts": {}
+    }
+  ]
+}

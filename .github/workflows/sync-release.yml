@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
+# Copyright (c) 2026 Rainy City Labs (John M. Aiken)
+
+name: Sync map dossiers from GitHub Release
+
+on:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to sync (leave blank for latest release)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sync-release-dossiers
+  cancel-in-progress: false
+
+jobs:
+  sync-dossiers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve release tag
+        id: resolve_tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "$EVENT_TAG" ]; then
+            TAG="$EVENT_TAG"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$(gh release list --limit 1 --json tagName --jq '.[0].tagName')"
+          fi
+          if [ -z "$TAG" ]; then
+            echo "No release tag found." >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Download and verify release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.resolve_tag.outputs.tag }}
+        run: |
+          mkdir -p /tmp/rcl-release
+          cd /tmp/rcl-release
+          gh release download "$RELEASE_TAG" \
+            --repo "${{ github.repository }}" \
+            -p "rainy_city_labs_public.sqlite.gz" \
+            -p "release_manifest.json" \
+            -p "SHA256SUMS.txt" \
+            --clobber
+          grep -E '(rainy_city_labs_public\.sqlite\.gz|release_manifest\.json)$' SHA256SUMS.txt | sha256sum -c -
+          gunzip -c rainy_city_labs_public.sqlite.gz > /tmp/rcl-release/rainy_city_labs_public.sqlite
+
+      - name: Fetch live upstream facilities directory
+        run: |
+          curl -fsSL "https://johnspace.xyz/troubled-teens-map/data/facilities.json" -o /tmp/rcl-release/facilities.json
+
+      - name: Rebuild map dossiers and update dataset manifest
+        run: |
+          python3 pipeline/scripts/export_map_dossiers.py \
+            --public-db /tmp/rcl-release/rainy_city_labs_public.sqlite \
+            --facilities-json /tmp/rcl-release/facilities.json \
+            --out-dir data
+          mkdir -p datasets
+          cp /tmp/rcl-release/release_manifest.json datasets/release_manifest.json
+
+      - name: Commit and push updated dossiers
+        id: commit_changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/enrichment_summary.json data/dossiers/ datasets/release_manifest.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No dossier or manifest changes to commit."
+          else
+            git commit -m "Sync map dossiers and dataset manifest from release ${{ steps.resolve_tag.outputs.tag }}"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger GitHub Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

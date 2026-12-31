@@ -416,6 +416,9 @@
     }
 
     const links = [];
+    links.push(
+      `<a class="popup-link" href="/?facility=${encodeURIComponent(f.id)}#map" data-copy-facility="${escapeHtml(f.id)}">Copy map link</a>`
+    );
     if (safeUrl(f.u)) {
       links.push(
         `<a class="popup-link" href="${escapeHtml(safeUrl(f.u))}" target="_blank" rel="noopener">Kids Over Profits record</a>`
@@ -925,7 +928,92 @@
       closeBtn.focus({ preventScroll: true });
     }
 
+    wireCopyLink(dom.sheetBody, item);
     hydrateDossier(item, dom.sheetBody, token, null);
+  }
+
+  function wireCopyLink(rootEl, item) {
+    const link = rootEl.querySelector("[data-copy-facility]");
+    if (!link) return;
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const shareUrl = `${window.location.origin}/?facility=${encodeURIComponent(item.id)}#map`;
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", `/?facility=${encodeURIComponent(item.id)}#map`);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          link.textContent = "Link copied";
+          setTimeout(() => {
+            link.textContent = "Copy map link";
+          }, 1800);
+        }).catch(() => {
+          link.textContent = "URL updated";
+        });
+      } else {
+        link.textContent = "URL updated";
+      }
+    });
+  }
+
+  function getDeepLinkFacilityId() {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("facility");
+    if (fromQuery && /^\d+$/.test(fromQuery.trim())) {
+      return Number(fromQuery.trim());
+    }
+    const hash = window.location.hash || "";
+    const match = hash.match(/facility=(\d+)/i);
+    if (match) {
+      return Number(match[1]);
+    }
+    return null;
+  }
+
+  function focusDeepLinkedFacility() {
+    const targetId = getDeepLinkFacilityId();
+    if (!targetId) return;
+    const item = allFacilities.find((f) => Number(f.id) === targetId);
+    if (!item) return;
+
+    // Reset filters if the requested facility would otherwise be hidden
+    let needsRerender = false;
+    if (dom.search.value) {
+      dom.search.value = "";
+      needsRerender = true;
+    }
+    if (dom.stateSelect.value && dom.stateSelect.value !== item.st) {
+      dom.stateSelect.value = "";
+      needsRerender = true;
+    }
+    if (dom.deathsOnly.checked && !item.d) {
+      dom.deathsOnly.checked = false;
+      needsRerender = true;
+    }
+    if (dom.severeOnly && dom.severeOnly.checked && !hasSevereCitations(item)) {
+      dom.severeOnly.checked = false;
+      needsRerender = true;
+    }
+    const bucket = statusBucket(item.s);
+    for (const cb of dom.statusCheckboxes) {
+      if (cb.value === bucket && !cb.checked) {
+        cb.checked = true;
+        needsRerender = true;
+      }
+    }
+    if (needsRerender) {
+      render(false);
+    }
+
+    if (dom.section && typeof dom.section.scrollIntoView === "function") {
+      dom.section.scrollIntoView({ behavior: "auto", block: "start" });
+    }
+    map.setView([item.lat, item.lng], 12, { animate: false });
+    window.requestAnimationFrame(() => {
+      map.invalidateSize();
+      openFacility(item);
+    });
   }
 
   function openFacility(item) {
@@ -945,6 +1033,7 @@
       if (popupEl) {
         L.DomEvent.disableScrollPropagation(popupEl);
         L.DomEvent.disableClickPropagation(popupEl);
+        wireCopyLink(popupEl, item);
         hydrateDossier(item, popupEl, token, popup);
       }
     }
@@ -1245,6 +1334,8 @@
 
       populateStates(allFacilities);
       render(false);
+      focusDeepLinkedFacility();
+      window.addEventListener("hashchange", focusDeepLinkedFacility);
     } catch (err) {
       dom.errorBanner.textContent =
         `Could not load live facility records (${err.message}). Open the standalone map at johnspace.xyz/troubled-teens-map/.`;

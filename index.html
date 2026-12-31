@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-MITNC-1.0 -->
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -133,6 +134,12 @@
                 <span>Student death</span>
                 <span class="pill-count" id="count-deaths">206</span>
               </label>
+              <label class="filter-pill pill-severe">
+                <input id="map-severe-only" type="checkbox" />
+                <span class="severe-swatch" aria-hidden="true">!</span>
+                <span>Severe citations</span>
+                <span class="pill-count" id="count-severe">920</span>
+              </label>
             </div>
           </div>
         </div>
@@ -166,10 +173,10 @@
 
         <div class="map-footnote">
           <p>
-            Select any facility marker to inspect location details, operators, documented student deaths, and source records. On phones, use two fingers to pan or tap Expand for full-screen map controls.
+            Select any facility marker to inspect location details, documented student deaths, state abuse and inspection citations, court cases, OIG exclusions, and federal ownership filings. On phones, use two fingers to pan or tap Expand for full-screen map controls.
           </p>
           <p class="mono-meta">
-            Sources <a href="https://kidsoverprofits.org/open-data/" target="_blank" rel="noopener">Kids Over Profits Open Data</a> (CC BY-SA 4.0) and <a href="https://www.unsilenced.org/facility-deaths/" target="_blank" rel="noopener">Unsilenced Facility Deaths</a>. Geocoded via US Census Batch Geocoder with GeoNames fallbacks.
+            Sources <a href="https://kidsoverprofits.org/open-data/" target="_blank" rel="noopener">Kids Over Profits Open Data</a> (CC BY-SA 4.0), <a href="https://www.unsilenced.org/facility-deaths/" target="_blank" rel="noopener">Unsilenced Facility Deaths</a>, state licensing inspection portals, CMS NPPES, IRS Form 990 (ProPublica), HHS OIG LEIE, and public court filings.
           </p>
         </div>
       </div>

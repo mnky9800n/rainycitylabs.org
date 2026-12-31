@@ -429,6 +429,23 @@ nav[data-ts-menu] > .ts-routes[popover] > a:active {
   display: block;
 }
 
+.severe-swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 2px;
+  background: rgba(236, 45, 85, 0.18);
+  border: 1.5px solid var(--status-open);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
 .toolbar-btn {
   height: 36px;
   padding: 0 0.8rem;
@@ -544,7 +561,7 @@ nav[data-ts-menu] > .ts-routes[popover] > a:active {
   background: var(--surface);
   border-top: 1px solid var(--rule-strong);
   box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.88);
-  max-height: min(56dvh, 460px);
+  max-height: min(74dvh, 620px);
   display: flex;
   flex-direction: column;
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -845,8 +862,13 @@ nav[data-ts-menu] > .ts-routes[popover] > a:active {
 
 .leaflet-popup-content {
   margin: 12px 14px;
-  width: 278px !important;
+  width: min(392px, calc(100vw - 48px)) !important;
+  max-height: min(68vh, 540px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   font-family: var(--font-sans);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) #080C12;
 }
 
 .popup-head {
@@ -978,6 +1000,487 @@ nav[data-ts-menu] > .ts-routes[popover] > a:active {
 
 .popup-link:hover {
   text-decoration: underline;
+}
+
+/* Forensic dossier sections inside desktop popup and mobile sheet */
+.dossier-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.dossier-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+  background: #080C12;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.dossier-chip-severe {
+  border-color: var(--status-open);
+  background: rgba(236, 45, 85, 0.14);
+  color: #FFD5DE;
+}
+
+.dossier-chip-criminal {
+  border-color: #FFFFFF;
+  background: var(--status-open);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.dossier-chip-cyan {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--rc-ice);
+}
+
+.dossier-mount {
+  margin-top: 10px;
+}
+
+.dossier-status {
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  background: #080C12;
+  border: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dossier-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.dossier-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.dossier-section-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rc-cyan);
+}
+
+.dossier-section-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.harm-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.harm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: #080C12;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.harm-pill:hover {
+  border-color: var(--rc-cyan);
+  color: #FFFFFF;
+}
+
+.harm-pill.is-active {
+  background: rgba(236, 45, 85, 0.2);
+  border-color: var(--status-open);
+  color: #FFFFFF;
+}
+
+.harm-pill-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.harm-pill.is-active .harm-pill-count {
+  color: #FFD5DE;
+}
+
+.citation-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.citation-toggle {
+  display: inline-flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.citation-toggle-btn {
+  padding: 4px 8px;
+  background: #080C12;
+  border: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.citation-toggle-btn + .citation-toggle-btn {
+  border-left: 1px solid var(--rule-strong);
+}
+
+.citation-toggle-btn:hover {
+  color: #FFFFFF;
+  background: var(--surface-2);
+}
+
+.citation-toggle-btn.is-active {
+  background: var(--rc-cyan);
+  color: #000000;
+  font-weight: 600;
+}
+
+.citation-filter-note {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.citation-clear-btn {
+  padding: 2px 6px;
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  color: var(--rc-cyan);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.citation-clear-btn:hover {
+  border-color: var(--rc-cyan);
+}
+
+.citation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 290px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) #080C12;
+}
+
+.map-sheet .citation-list {
+  max-height: 340px;
+}
+
+.citation-card {
+  padding: 7px 8px;
+  background: #080C12;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--rule-strong);
+  border-radius: 2px;
+}
+
+.citation-card-severe {
+  border-left-color: var(--status-open);
+}
+
+.citation-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.citation-date {
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.citation-code {
+  color: var(--rc-ice);
+  word-break: break-word;
+}
+
+.citation-sev-badge {
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-size: 9.5px;
+  font-weight: 600;
+  background: rgba(236, 45, 85, 0.22);
+  color: #FFD5DE;
+  border: 1px solid rgba(236, 45, 85, 0.55);
+}
+
+.citation-sev-badge-other {
+  background: #141B24;
+  color: var(--ink-soft);
+  border-color: var(--rule-strong);
+  font-weight: 400;
+}
+
+.citation-agency {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.citation-title {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.32;
+}
+
+.citation-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-bottom: 4px;
+}
+
+.citation-flag {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(236, 45, 85, 0.14);
+  border: 1px solid rgba(236, 45, 85, 0.4);
+  color: #FFBBCB;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+
+.citation-text {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+.citation-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.citation-penalty {
+  color: #FDE047;
+}
+
+.court-list,
+.ownership-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.court-card,
+.ownership-card {
+  padding: 7px 8px;
+  background: #080C12;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.court-card-criminal {
+  border-left: 3px solid var(--status-open);
+}
+
+.court-card-civil {
+  border-left: 3px solid var(--status-other);
+}
+
+.court-card-oig {
+  border-left: 3px solid var(--rc-cyan);
+}
+
+.court-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.court-badge {
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.court-badge-criminal {
+  background: var(--status-open);
+  color: #FFFFFF;
+}
+
+.court-badge-civil {
+  background: rgba(234, 179, 8, 0.2);
+  border: 1px solid rgba(234, 179, 8, 0.55);
+  color: #FDE047;
+}
+
+.court-badge-oig {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: var(--rc-ice);
+}
+
+.court-badge-oig-abuse {
+  background: var(--status-open);
+  color: #FFFFFF;
+}
+
+.court-title {
+  margin: 0 0 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #FFFFFF;
+  line-height: 1.32;
+}
+
+.court-meta {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.court-summary {
+  margin: 0 0 5px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.ownership-subhead {
+  margin: 7px 0 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.ownership-subhead:first-child {
+  margin-top: 0;
+}
+
+.ownership-name {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #FFFFFF;
+  line-height: 1.3;
+}
+
+.ownership-meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.42;
+}
+
+.ownership-official {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.ownership-official strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.ownership-officers {
+  margin: 5px 0 0;
+  padding-left: 15px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.ownership-officers li + li {
+  margin-top: 2px;
+}
+
+.dossier-sublink {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--rc-cyan);
+  text-decoration: none;
+}
+
+.dossier-sublink:hover {
+  color: var(--rc-ice);
+  text-decoration: underline;
+}
+
+.map-sheet .citation-toggle-btn {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.map-sheet .harm-pill {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 11px;
 }
 
 /* ================================================================

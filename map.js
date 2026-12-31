@@ -5,6 +5,8 @@
   "use strict";
 
   const DATA_URL = "https://johnspace.xyz/troubled-teens-map/data/facilities.json";
+  const ENRICHMENT_SUMMARY_URL = "data/enrichment_summary.json";
+  const DOSSIER_SHARD_BASE = "data/dossiers/";
   const US_CENTER = [38.2, -97.5];
   const US_ZOOM = 4;
   const US_BOUNDS = [
@@ -23,6 +25,25 @@
     city: "Mapped to city center",
     county: "Mapped to county center",
     state: "Approximate state location only",
+  };
+
+  const HARM_FLAG_LABELS = {
+    death: "Death",
+    suicide: "Suicide / self-harm",
+    sexual: "Sexual",
+    abuse: "Abuse",
+    restraint: "Restraint",
+    seclusion: "Seclusion",
+    isolation: "Isolation",
+    neglect: "Neglect",
+    injury: "Injury",
+    medical: "Medical",
+    runaway: "Runaway / elopement",
+    supervision: "Supervision",
+    law_enforcement_arrest: "Police / arrest",
+    revocation_suspension: "Revocation / suspension",
+    staff_exclusion: "Staff exclusion",
+    background_check: "Background check",
   };
 
   const SKULL_SVG =
@@ -105,6 +126,7 @@
     search: document.getElementById("map-search"),
     stateSelect: document.getElementById("map-state"),
     deathsOnly: document.getElementById("map-deaths-only"),
+    severeOnly: document.getElementById("map-severe-only"),
     resetBtn: document.getElementById("map-reset"),
     fitUsBtn: document.getElementById("map-fit-us"),
     filtersToggle: document.getElementById("map-filters-toggle"),
@@ -120,14 +142,19 @@
     countClosed: document.getElementById("count-closed"),
     countOther: document.getElementById("count-other"),
     countDeaths: document.getElementById("count-deaths"),
+    countSevere: document.getElementById("count-severe"),
     statusCheckboxes: Array.from(document.querySelectorAll(".map-status-input")),
   };
 
   let allFacilities = [];
+  let enrichmentSummary = {};
+  const dossierCache = new Map();
+  const dossierInFlight = new Map();
   let visibleCircleMarkers = [];
   let visibleSkullMarkers = [];
   let isExpanded = false;
   let activeFacility = null;
+  let activeRenderToken = 0;
   let gestureHintTimer = null;
 
   function fitUsView(animate = false) {
@@ -260,11 +287,80 @@
       .replace(/'/g, "&#39;");
   }
 
+  function safeUrl(url) {
+    if (!url || typeof url !== "string") return "";
+    const trimmed = url.trim();
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return "";
+  }
+
+  function formatUsd(amount) {
+    if (typeof amount !== "number" || !Number.isFinite(amount)) return "";
+    return "$" + Math.round(amount).toLocaleString();
+  }
+
+  function formatUsdCompact(amount) {
+    if (typeof amount !== "number" || !Number.isFinite(amount)) return "";
+    const abs = Math.abs(amount);
+    const sign = amount < 0 ? "-" : "";
+    if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(1)}B`;
+    if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(1)}M`;
+    if (abs >= 1e3) return `${sign}$${Math.round(abs / 1e3)}K`;
+    return `${sign}$${Math.round(abs)}`;
+  }
+
+  function formatHarmLabel(flag) {
+    return HARM_FLAG_LABELS[flag] || flag.replace(/_/g, " ");
+  }
+
   function formatYears(f) {
     if (f.y1 && f.y2) return `${f.y1} to ${f.y2}`;
     if (f.y1) return f.s === "Open" ? `${f.y1} to present` : `Opened ${f.y1}`;
     if (f.y2) return `Closed ${f.y2}`;
     return "";
+  }
+
+  function buildSummaryStripHtml(enr) {
+    if (!enr) return "";
+    const chips = [];
+    if (enr.severe > 0) {
+      chips.push(
+        `<span class="dossier-chip dossier-chip-severe">${enr.severe.toLocaleString()} severe / ${enr.citations.toLocaleString()} citations</span>`
+      );
+    } else if (enr.citations > 0) {
+      chips.push(
+        `<span class="dossier-chip">${enr.citations.toLocaleString()} citations</span>`
+      );
+    }
+    if (enr.criminal_cases > 0) {
+      chips.push(
+        `<span class="dossier-chip dossier-chip-criminal">${enr.criminal_cases.toLocaleString()} criminal ${enr.criminal_cases === 1 ? "case" : "cases"}</span>`
+      );
+    }
+    const civilCount = Math.max(0, (enr.court_cases || 0) - (enr.criminal_cases || 0));
+    if (civilCount > 0) {
+      chips.push(
+        `<span class="dossier-chip">${civilCount.toLocaleString()} civil ${civilCount === 1 ? "case" : "cases"}</span>`
+      );
+    }
+    if (enr.oig_exclusions > 0) {
+      chips.push(
+        `<span class="dossier-chip dossier-chip-severe">${enr.oig_exclusions.toLocaleString()} OIG ${enr.oig_exclusions === 1 ? "exclusion" : "exclusions"}</span>`
+      );
+    }
+    if (enr.npi_count > 0) {
+      chips.push(
+        `<span class="dossier-chip dossier-chip-cyan">${enr.npi_count.toLocaleString()} ${enr.npi_count === 1 ? "NPI" : "NPIs"}</span>`
+      );
+    }
+    if (typeof enr.revenue === "number" && enr.revenue > 0) {
+      const yr = enr.revenue_year ? ` (${enr.revenue_year})` : "";
+      chips.push(
+        `<span class="dossier-chip dossier-chip-cyan">990 ${escapeHtml(formatUsdCompact(enr.revenue))}${escapeHtml(yr)}</span>`
+      );
+    }
+    if (!chips.length) return "";
+    return `<div class="dossier-summary-strip">${chips.join("")}</div>`;
   }
 
   function buildFacilityBodyHtml(f) {
@@ -299,7 +395,7 @@
           : "Documented student death";
       const srcLine =
         f.ds && f.ds.length
-          ? `<p class="popup-deaths-sources">Sources: ${escapeHtml(f.ds.join(", "))}</p>`
+          ? `<p class="popup-deaths-sources">Sources ${escapeHtml(f.ds.join(", "))}</p>`
           : "";
       const notesList =
         f.dn && f.dn.length
@@ -320,9 +416,9 @@
     }
 
     const links = [];
-    if (f.u) {
+    if (safeUrl(f.u)) {
       links.push(
-        `<a class="popup-link" href="${escapeHtml(f.u)}" target="_blank" rel="noopener">Kids Over Profits record</a>`
+        `<a class="popup-link" href="${escapeHtml(safeUrl(f.u))}" target="_blank" rel="noopener">Kids Over Profits record</a>`
       );
     }
     if (f.ds && f.ds.includes("Unsilenced")) {
@@ -332,7 +428,424 @@
     }
     const linksHtml = links.length ? `<div class="popup-links">${links.join("")}</div>` : "";
 
-    return `${akaHtml}<dl class="popup-meta">${rowsHtml}</dl>${deathsHtml}${precNote}${linksHtml}`;
+    const summaryStrip = buildSummaryStripHtml(f._enr);
+    const initialDossierHtml = f._enr
+      ? '<p class="dossier-status">Loading public records dossier...</p>'
+      : '<p class="dossier-status">No linked state inspection, federal filing, or court records matched for this facility yet.</p>';
+
+    return `${akaHtml}<dl class="popup-meta">${rowsHtml}</dl>${summaryStrip}${deathsHtml}${precNote}${linksHtml}<div class="dossier-mount">${initialDossierHtml}</div>`;
+  }
+
+  function renderCitationCardsHtml(citations) {
+    if (!citations.length) {
+      return '<p class="dossier-status">No citations match the current filter.</p>';
+    }
+    return citations
+      .map((c) => {
+        const sevCls = c.is_severe ? " citation-card-severe" : "";
+        const dateStr = c.date ? escapeHtml(c.date) : "Undated";
+        const codeStr = c.code ? `<span class="citation-code">${escapeHtml(c.code)}</span>` : "";
+        const sevText = c.severity || c.enforcement_action || (c.is_severe ? "Severe" : "");
+        const sevBadge = sevText
+          ? `<span class="citation-sev-badge${c.is_severe ? "" : " citation-sev-badge-other"}">${escapeHtml(sevText)}</span>`
+          : "";
+        const agencyParts = [];
+        if (c.agency) agencyParts.push(c.agency);
+        if (c.license_number) agencyParts.push(`License ${c.license_number}`);
+        const agencyHtml = agencyParts.length
+          ? `<p class="citation-agency">${escapeHtml(agencyParts.join(" | "))}</p>`
+          : "";
+        const titleHtml = c.title
+          ? `<p class="citation-title">${escapeHtml(c.title)}</p>`
+          : "";
+        const flagsHtml =
+          c.flags && c.flags.length
+            ? `<div class="citation-flags">${c.flags
+                .map((fl) => `<span class="citation-flag">${escapeHtml(formatHarmLabel(fl))}</span>`)
+                .join("")}</div>`
+            : "";
+        const textHtml = c.text
+          ? `<p class="citation-text">${escapeHtml(c.text)}</p>`
+          : "";
+        const penaltyHtml =
+          typeof c.penalty === "number" && c.penalty > 0
+            ? `<span class="citation-penalty">Fine ${escapeHtml(formatUsd(c.penalty))}</span>`
+            : "";
+        const url = safeUrl(c.source_url);
+        const linkHtml = url
+          ? `<a class="dossier-sublink" href="${escapeHtml(url)}" target="_blank" rel="noopener">Official source record</a>`
+          : "";
+        const footHtml =
+          penaltyHtml || linkHtml
+            ? `<div class="citation-foot">${penaltyHtml}${linkHtml}</div>`
+            : "";
+        return `<article class="citation-card${sevCls}"><div class="citation-meta"><span class="citation-date">${dateStr}</span>${codeStr}${sevBadge}</div>${agencyHtml}${titleHtml}${flagsHtml}${textHtml}${footHtml}</article>`;
+      })
+      .join("");
+  }
+
+  function courtBadgeInfo(c) {
+    const cls = String(c.classification || "").toLowerCase();
+    if (c.is_criminal || cls.startsWith("criminal")) {
+      if (cls.includes("federal")) return ["Criminal (Federal)", "court-badge-criminal", "court-card-criminal"];
+      if (cls.includes("state")) return ["Criminal (State)", "court-badge-criminal", "court-card-criminal"];
+      return ["Criminal", "court-badge-criminal", "court-card-criminal"];
+    }
+    if (cls.includes("fraud") || cls.includes("fca")) {
+      return ["Civil (Fraud / FCA)", "court-badge-civil", "court-card-civil"];
+    }
+    if (cls.includes("abuse") || cls.includes("death")) {
+      return ["Civil (Abuse / Death)", "court-badge-civil", "court-card-civil"];
+    }
+    return ["Civil", "court-badge-civil", "court-card-civil"];
+  }
+
+  function buildCourtSectionHtml(dossier) {
+    const cases = dossier.court_cases || [];
+    const excls = dossier.oig_exclusions || [];
+    if (!cases.length && !excls.length) return "";
+
+    const total = cases.length + excls.length;
+    const cards = [];
+
+    for (const c of cases) {
+      const [badgeLabel, badgeCls, cardCls] = courtBadgeInfo(c);
+      const metaParts = [];
+      if (c.court) metaParts.push(c.court);
+      if (c.docket_number) metaParts.push(`Docket ${c.docket_number}`);
+      if (c.date_filed) metaParts.push(c.date_filed);
+      if (c.status) metaParts.push(c.status);
+      const url = safeUrl(c.source_url);
+      cards.push(`
+        <article class="court-card ${cardCls}">
+          <div class="court-head">
+            <span class="court-badge ${badgeCls}">${escapeHtml(badgeLabel)}</span>
+          </div>
+          ${c.case_name ? `<p class="court-title">${escapeHtml(c.case_name)}</p>` : ""}
+          ${metaParts.length ? `<p class="court-meta">${escapeHtml(metaParts.join(" | "))}</p>` : ""}
+          ${c.summary ? `<p class="court-summary">${escapeHtml(c.summary)}</p>` : ""}
+          ${url ? `<a class="dossier-sublink" href="${escapeHtml(url)}" target="_blank" rel="noopener">Official court record</a>` : ""}
+        </article>
+      `);
+    }
+
+    for (const o of excls) {
+      const isAbuse =
+        String(o.classification || "").includes("abuse") ||
+        String(o.excl_type || "").toLowerCase().replace(/[^a-z0-9]/g, "") === "1128a2";
+      const badgeCls = isAbuse ? "court-badge-oig-abuse" : "court-badge-oig";
+      const badgeLabel = isAbuse ? "OIG Exclusion (Patient abuse)" : "OIG Exclusion";
+      const displayName = [o.entity_name, o.person_name].filter(Boolean).join(" / ");
+      const metaParts = [];
+      if (o.excl_type_label || o.excl_type) metaParts.push(o.excl_type_label || o.excl_type);
+      if (o.excl_date) metaParts.push(`Excluded ${o.excl_date}`);
+      if (o.state) metaParts.push(o.state);
+      const url = safeUrl(o.source_url);
+      cards.push(`
+        <article class="court-card court-card-oig">
+          <div class="court-head">
+            <span class="court-badge ${badgeCls}">${escapeHtml(badgeLabel)}</span>
+          </div>
+          ${displayName ? `<p class="court-title">${escapeHtml(displayName)}</p>` : ""}
+          ${metaParts.length ? `<p class="court-meta">${escapeHtml(metaParts.join(" | "))}</p>` : ""}
+          ${o.summary ? `<p class="court-summary">${escapeHtml(o.summary)}</p>` : ""}
+          ${url ? `<a class="dossier-sublink" href="${escapeHtml(url)}" target="_blank" rel="noopener">HHS OIG LEIE record</a>` : ""}
+        </article>
+      `);
+    }
+
+    return `
+      <section class="dossier-section">
+        <div class="dossier-section-head">
+          <h4 class="dossier-section-title">Court cases and OIG exclusions</h4>
+          <span class="dossier-section-count">${total.toLocaleString()} ${total === 1 ? "record" : "records"}</span>
+        </div>
+        <div class="court-list">${cards.join("")}</div>
+      </section>
+    `;
+  }
+
+  function buildOwnershipSectionHtml(dossier) {
+    const npis = dossier.nppes || [];
+    const orgs = dossier.irs990 || [];
+    if (!npis.length && !orgs.length) return "";
+
+    const blocks = [];
+
+    if (npis.length) {
+      const npiCards = npis
+        .map((n) => {
+          const officialBits = [];
+          if (n.official_name) officialBits.push(`<strong>${escapeHtml(n.official_name)}</strong>`);
+          if (n.official_credential) officialBits.push(escapeHtml(n.official_credential));
+          if (n.official_title) officialBits.push(escapeHtml(n.official_title));
+          const officialHtml = officialBits.length
+            ? `<p class="ownership-official">Authorized Official ${officialBits.join(", ")}</p>`
+            : "";
+          const metaParts = [`NPI ${n.npi}`];
+          if (n.parent_org) metaParts.push(`Parent ${n.parent_org}`);
+          if (n.taxonomy) metaParts.push(n.taxonomy);
+          const url = safeUrl(n.source_url);
+          return `
+            <article class="ownership-card">
+              <p class="ownership-name">${escapeHtml(n.legal_name || `NPI ${n.npi}`)}</p>
+              <p class="ownership-meta">${escapeHtml(metaParts.join(" | "))}</p>
+              ${officialHtml}
+              ${url ? `<a class="dossier-sublink" href="${escapeHtml(url)}" target="_blank" rel="noopener">CMS NPI Registry</a>` : ""}
+            </article>
+          `;
+        })
+        .join("");
+      blocks.push(
+        `<p class="ownership-subhead">CMS NPPES provider registrations (${npis.length})</p><div class="ownership-list">${npiCards}</div>`
+      );
+    }
+
+    if (orgs.length) {
+      const orgCards = orgs
+        .map((o) => {
+          const metaParts = [`EIN ${o.ein}`];
+          if (o.tax_year) metaParts.push(`Tax year ${o.tax_year}`);
+          if (typeof o.revenue === "number") metaParts.push(`Revenue ${formatUsd(o.revenue)}`);
+          if (typeof o.expenses === "number") metaParts.push(`Expenses ${formatUsd(o.expenses)}`);
+          if (typeof o.assets === "number") metaParts.push(`Assets ${formatUsd(o.assets)}`);
+          const officersHtml =
+            o.officers && o.officers.length
+              ? `<ul class="ownership-officers">${o.officers
+                  .map((p) => {
+                    const bits = [p.name];
+                    if (p.title) bits.push(p.title);
+                    if (typeof p.comp === "number" && p.comp > 0) bits.push(formatUsd(p.comp));
+                    return `<li>${escapeHtml(bits.join(" | "))}</li>`;
+                  })
+                  .join("")}</ul>`
+              : "";
+          const url = safeUrl(o.propublica_url);
+          return `
+            <article class="ownership-card">
+              <p class="ownership-name">${escapeHtml(o.org_name || `EIN ${o.ein}`)}</p>
+              <p class="ownership-meta">${escapeHtml(metaParts.join(" | "))}</p>
+              ${officersHtml}
+              ${url ? `<a class="dossier-sublink" href="${escapeHtml(url)}" target="_blank" rel="noopener">ProPublica IRS Form 990</a>` : ""}
+            </article>
+          `;
+        })
+        .join("");
+      blocks.push(
+        `<p class="ownership-subhead">IRS Form 990 nonprofit filings (${orgs.length})</p><div class="ownership-list">${orgCards}</div>`
+      );
+    }
+
+    return `
+      <section class="dossier-section">
+        <div class="dossier-section-head">
+          <h4 class="dossier-section-title">Ownership and federal filings</h4>
+          <span class="dossier-section-count">${npis.length} NPI / ${orgs.length} 990</span>
+        </div>
+        ${blocks.join("")}
+      </section>
+    `;
+  }
+
+  function buildCitationsSectionHtml(dossier) {
+    const cits = dossier.citations || [];
+    const lics = dossier.licenses || [];
+    if (!cits.length && !lics.length) return "";
+
+    if (!cits.length) {
+      const licCards = lics
+        .map((l) => {
+          const metaParts = [];
+          if (l.agency) metaParts.push(l.agency);
+          if (l.license_number) metaParts.push(`License ${l.license_number}`);
+          if (l.license_status) metaParts.push(l.license_status);
+          if (l.capacity) metaParts.push(`Capacity ${l.capacity}`);
+          const url = safeUrl(l.source_url);
+          return `
+            <article class="ownership-card">
+              <p class="ownership-name">${escapeHtml(l.facility_name || l.license_number || "State license")}</p>
+              ${metaParts.length ? `<p class="ownership-meta">${escapeHtml(metaParts.join(" | "))}</p>` : ""}
+              ${l.administrator ? `<p class="ownership-official">Administrator <strong>${escapeHtml(l.administrator)}</strong></p>` : ""}
+              ${l.adverse_action ? `<p class="citation-text">${escapeHtml(l.adverse_action)}</p>` : ""}
+              ${url ? `<a class="dossier-sublink" href="${escapeHtml(url)}" target="_blank" rel="noopener">State licensing portal</a>` : ""}
+            </article>
+          `;
+        })
+        .join("");
+      return `
+        <section class="dossier-section">
+          <div class="dossier-section-head">
+            <h4 class="dossier-section-title">State licensing records</h4>
+            <span class="dossier-section-count">${lics.length} matched (0 citations)</span>
+          </div>
+          <div class="ownership-list">${licCards}</div>
+        </section>
+      `;
+    }
+
+    const severeCount = dossier.summary ? dossier.summary.severe : cits.filter((c) => c.is_severe).length;
+    const defaultMode = severeCount > 0 ? "severe" : "all";
+    const flagsObj = (dossier.summary && dossier.summary.flags) || {};
+    const flagEntries = Object.entries(flagsObj).sort((a, b) => b[1] - a[1]);
+
+    const harmPillsHtml = flagEntries.length
+      ? `<div class="harm-pills" role="group" aria-label="Filter citations by harm category">${flagEntries
+          .map(
+            ([flag, cnt]) =>
+              `<button type="button" class="harm-pill" data-harm-flag="${escapeHtml(flag)}"><span>${escapeHtml(formatHarmLabel(flag))}</span><span class="harm-pill-count">${cnt.toLocaleString()}</span></button>`
+          )
+          .join("")}</div>`
+      : "";
+
+    const initialList = defaultMode === "severe" ? cits.filter((c) => c.is_severe) : cits;
+
+    return `
+      <section class="dossier-section" data-citations-section>
+        <div class="dossier-section-head">
+          <h4 class="dossier-section-title">State abuse and inspection citations</h4>
+          <span class="dossier-section-count">${severeCount.toLocaleString()} severe / ${cits.length.toLocaleString()} total</span>
+        </div>
+        ${harmPillsHtml}
+        <div class="citation-controls">
+          <div class="citation-toggle" role="group" aria-label="Citation filter">
+            <button type="button" class="citation-toggle-btn${defaultMode === "severe" ? " is-active" : ""}" data-cit-mode="severe">Severe / abuse (${severeCount.toLocaleString()})</button>
+            <button type="button" class="citation-toggle-btn${defaultMode === "all" ? " is-active" : ""}" data-cit-mode="all">All citations (${cits.length.toLocaleString()})</button>
+          </div>
+          <button type="button" class="citation-clear-btn" data-cit-clear hidden>Clear tag</button>
+        </div>
+        <div class="citation-list" data-cit-list>${renderCitationCardsHtml(initialList)}</div>
+      </section>
+    `;
+  }
+
+  function wireDossierInteractions(mountEl, dossier) {
+    const section = mountEl.querySelector("[data-citations-section]");
+    if (!section) return;
+
+    const allCitations = dossier.citations || [];
+    const severeCount = dossier.summary ? dossier.summary.severe : allCitations.filter((c) => c.is_severe).length;
+    let mode = severeCount > 0 ? "severe" : "all";
+    let activeFlag = null;
+
+    const listEl = section.querySelector("[data-cit-list]");
+    const clearBtn = section.querySelector("[data-cit-clear]");
+    const modeBtns = Array.from(section.querySelectorAll("[data-cit-mode]"));
+    const flagBtns = Array.from(section.querySelectorAll("[data-harm-flag]"));
+
+    function refreshList() {
+      let filtered = allCitations;
+      if (mode === "severe") {
+        filtered = filtered.filter((c) => c.is_severe);
+      }
+      if (activeFlag) {
+        filtered = filtered.filter((c) => c.flags && c.flags.includes(activeFlag));
+      }
+      if (listEl) {
+        listEl.innerHTML = renderCitationCardsHtml(filtered);
+        listEl.scrollTop = 0;
+      }
+      for (const btn of modeBtns) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-cit-mode") === mode);
+      }
+      for (const btn of flagBtns) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-harm-flag") === activeFlag);
+      }
+      if (clearBtn) {
+        clearBtn.hidden = !activeFlag;
+      }
+    }
+
+    for (const btn of modeBtns) {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        mode = btn.getAttribute("data-cit-mode") || "all";
+        refreshList();
+      });
+    }
+
+    for (const btn of flagBtns) {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nextFlag = btn.getAttribute("data-harm-flag");
+        activeFlag = activeFlag === nextFlag ? null : nextFlag;
+        if (activeFlag) {
+          mode = "all";
+        }
+        refreshList();
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        activeFlag = null;
+        refreshList();
+      });
+    }
+  }
+
+  async function fetchFacilityDossier(facilityId) {
+    const shardKey = String(facilityId % 100).padStart(2, "0");
+    if (dossierCache.has(shardKey)) {
+      return dossierCache.get(shardKey)[String(facilityId)] || null;
+    }
+    if (!dossierInFlight.has(shardKey)) {
+      const promise = fetch(`${DOSSIER_SHARD_BASE}${shardKey}.json`)
+        .then((resp) => {
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          return resp.json();
+        })
+        .then((shardData) => {
+          dossierCache.set(shardKey, shardData);
+          dossierInFlight.delete(shardKey);
+          return shardData;
+        })
+        .catch((err) => {
+          dossierInFlight.delete(shardKey);
+          throw err;
+        });
+      dossierInFlight.set(shardKey, promise);
+    }
+    const shardData = await dossierInFlight.get(shardKey);
+    return shardData[String(facilityId)] || null;
+  }
+
+  async function hydrateDossier(item, rootEl, token, popupRef) {
+    if (!item._enr || !rootEl) return;
+    const mountEl = rootEl.querySelector(".dossier-mount");
+    if (!mountEl) return;
+
+    try {
+      const dossier = await fetchFacilityDossier(item.id);
+      if (token !== activeRenderToken || !mountEl.isConnected) return;
+
+      if (!dossier) {
+        mountEl.innerHTML =
+          '<p class="dossier-status">No linked state inspection, federal filing, or court records matched for this facility yet.</p>';
+        return;
+      }
+
+      const sectionsHtml = [
+        buildCitationsSectionHtml(dossier),
+        buildCourtSectionHtml(dossier),
+        buildOwnershipSectionHtml(dossier),
+      ]
+        .filter(Boolean)
+        .join("");
+
+      mountEl.innerHTML =
+        sectionsHtml ||
+        '<p class="dossier-status">No linked public records found in this dossier shard.</p>';
+
+      wireDossierInteractions(mountEl, dossier);
+
+      if (popupRef) {
+        popupRef.update();
+      }
+    } catch (err) {
+      if (token !== activeRenderToken || !mountEl.isConnected) return;
+      mountEl.innerHTML = `<p class="dossier-status">Could not load public records dossier (${escapeHtml(err.message)}).</p>`;
+    }
   }
 
   function badgeClassFor(status) {
@@ -375,7 +888,7 @@
     activeFacility = null;
   }
 
-  function openSheet(item) {
+  function openSheet(item, token) {
     if (!dom.sheet || !dom.sheetBody) return;
     activeFacility = item;
     dom.sheetBody.innerHTML = buildSheetHtml(item);
@@ -411,18 +924,29 @@
       closeBtn.addEventListener("click", closeSheet);
       closeBtn.focus({ preventScroll: true });
     }
+
+    hydrateDossier(item, dom.sheetBody, token, null);
   }
 
-  function openFacility(item, marker) {
+  function openFacility(item) {
+    activeRenderToken += 1;
+    const token = activeRenderToken;
+
     if (isMobileLayout()) {
       map.closePopup();
-      openSheet(item);
+      openSheet(item, token);
     } else {
       closeSheet();
-      L.popup({ maxWidth: 310 })
+      const popup = L.popup({ maxWidth: 425, autoPanPadding: [24, 24] })
         .setLatLng([item.lat, item.lng])
         .setContent(buildPopupHtml(item))
         .openOn(map);
+      const popupEl = popup.getElement();
+      if (popupEl) {
+        L.DomEvent.disableScrollPropagation(popupEl);
+        L.DomEvent.disableClickPropagation(popupEl);
+        hydrateDossier(item, popupEl, token, popup);
+      }
     }
   }
 
@@ -498,6 +1022,7 @@
       statuses,
       state: dom.stateSelect.value,
       deathsOnly: dom.deathsOnly.checked,
+      severeOnly: Boolean(dom.severeOnly && dom.severeOnly.checked),
     };
   }
 
@@ -507,7 +1032,12 @@
     if (f.state !== "") n += 1;
     if (f.statuses.size < 3) n += 1;
     if (f.deathsOnly) n += 1;
+    if (f.severeOnly) n += 1;
     return n;
+  }
+
+  function hasSevereCitations(item) {
+    return Boolean(item._enr && item._enr.severe > 0);
   }
 
   function render(fitToResults = false) {
@@ -519,6 +1049,7 @@
 
     const bucketTotals = { Open: 0, Closed: 0, Other: 0 };
     let deathTotal = 0;
+    let severeTotal = 0;
     const zoom = map.getZoom();
     const radius = markerRadiusForZoom(zoom);
     const skullSize = skullSizeForZoom(zoom);
@@ -531,11 +1062,13 @@
       if (filters.state && item.st !== filters.state) continue;
       if (filters.query && !item._search.includes(filters.query)) continue;
       if (filters.deathsOnly && !item.d) continue;
+      if (filters.severeOnly && !hasSevereCitations(item)) continue;
 
       const bucket = statusBucket(item.s);
       bucketTotals[bucket] += 1;
       if (filters.statuses.has(bucket)) {
         if (item.d) deathTotal += 1;
+        if (hasSevereCitations(item)) severeTotal += 1;
         matched.push(item);
       }
     }
@@ -552,7 +1085,7 @@
         });
         marker.on("click", (e) => {
           L.DomEvent.stopPropagation(e);
-          openFacility(item, marker);
+          openFacility(item);
         });
         marker.addTo(markerLayer);
         visibleSkullMarkers.push({ marker, bucket });
@@ -569,7 +1102,7 @@
         });
         marker.on("click", (e) => {
           L.DomEvent.stopPropagation(e);
-          openFacility(item, marker);
+          openFacility(item);
         });
         marker.addTo(markerLayer);
         visibleCircleMarkers.push(marker);
@@ -581,11 +1114,14 @@
     dom.countClosed.textContent = bucketTotals.Closed.toLocaleString();
     dom.countOther.textContent = bucketTotals.Other.toLocaleString();
     dom.countDeaths.textContent = deathTotal.toLocaleString();
+    if (dom.countSevere) {
+      dom.countSevere.textContent = severeTotal.toLocaleString();
+    }
 
     const totalMapped = allFacilities.length;
     dom.summary.textContent =
       matched.length === totalMapped
-        ? `Showing all ${totalMapped.toLocaleString()} mapped US facilities (${deathTotal.toLocaleString()} with documented student deaths)`
+        ? `Showing all ${totalMapped.toLocaleString()} mapped US facilities (${deathTotal.toLocaleString()} with student deaths, ${severeTotal.toLocaleString()} with severe citations)`
         : `Showing ${matched.length.toLocaleString()} of ${totalMapped.toLocaleString()} mapped US facilities`;
 
     const activeCount = countActiveFilters(filters);
@@ -624,10 +1160,15 @@
 
   dom.deathsOnly.addEventListener("change", () => render(false));
 
+  if (dom.severeOnly) {
+    dom.severeOnly.addEventListener("change", () => render(false));
+  }
+
   dom.resetBtn.addEventListener("click", () => {
     dom.search.value = "";
     dom.stateSelect.value = "";
     dom.deathsOnly.checked = false;
+    if (dom.severeOnly) dom.severeOnly.checked = false;
     for (const cb of dom.statusCheckboxes) cb.checked = true;
     closeSheet();
     render(false);
@@ -667,12 +1208,27 @@
 
   async function init() {
     try {
-      const resp = await fetch(DATA_URL);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const payload = await resp.json();
+      const [facResult, enrResult] = await Promise.allSettled([
+        fetch(DATA_URL).then((resp) => {
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          return resp.json();
+        }),
+        fetch(ENRICHMENT_SUMMARY_URL).then((resp) => {
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          return resp.json();
+        }),
+      ]);
+
+      if (facResult.status !== "fulfilled") {
+        throw facResult.reason || new Error("Failed to load facilities");
+      }
+
+      const payload = facResult.value;
+      enrichmentSummary = enrResult.status === "fulfilled" && enrResult.value ? enrResult.value : {};
 
       allFacilities = (payload.facilities || []).map((item) => ({
         ...item,
+        _enr: enrichmentSummary[String(item.id)] || null,
         _search: [
           item.n,
           item.c || "",
